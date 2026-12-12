@@ -52,3 +52,138 @@ class FleetCareTests(TestCase):
         self.assertEqual(history[0]['final_cost'],'700.00')
         call_command('seed_jobs')
         self.assertEqual(len(self.client.get('/api/records/',{'vehicle':self.vehicle.pk,'status':'collected'}).data),2)
+class RolePermissionTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command('seed_jobs')
+
+    def setUp(self):
+        self.client = APIClient()
+        self.owner = User.objects.get(username='Devika')
+        self.garage = User.objects.get(username='Suresh')
+        self.vehicle = Vehicle.objects.get(
+            owner=self.owner,
+            model='Swift'
+        )
+
+    def test_owner_can_access_vehicle_apis(self):
+        self.client.force_authenticate(self.owner)
+
+        base = f'/api/vehicles/{self.vehicle.pk}/'
+
+        self.assertEqual(
+            self.client.get('/api/vehicles/').status_code, 200
+        )
+        self.assertEqual(
+            self.client.get(base).status_code, 200
+        )
+        self.assertEqual(
+            self.client.get(base + 'due/').status_code, 200
+        )
+
+    def test_garage_cannot_access_vehicle_apis(self):
+        self.client.force_authenticate(self.garage)
+
+        base = f'/api/vehicles/{self.vehicle.pk}/'
+
+        self.assertEqual(
+            self.client.get('/api/vehicles/').status_code, 403
+        )
+        self.assertEqual(
+            self.client.post('/api/vehicles/', {}).status_code, 403
+        )
+        self.assertEqual(
+            self.client.get(base).status_code, 403
+        )
+        self.assertEqual(
+            self.client.patch(base, {}).status_code, 403
+        )
+        self.assertEqual(
+            self.client.get(base + 'due/').status_code, 403
+        )
+        self.assertEqual(
+            self.client.patch(
+                base + 'odometer/',
+                {'current_odometer': 55000}
+            ).status_code, 403
+        )
+        self.assertEqual(
+            self.client.delete(base).status_code, 403
+        )
+
+    def test_garage_cannot_book_or_cancel_services(self):
+        self.client.force_authenticate(self.owner)
+
+        booking = self.client.post('/api/records/', {
+            'vehicle': self.vehicle.pk,
+            'job': 1,
+            'scheduled_for': str(timezone.localdate())
+        })
+
+        self.assertEqual(booking.status_code, 201)
+
+        record_id = booking.data['id']
+
+        self.client.force_authenticate(self.garage)
+
+        self.assertEqual(
+            self.client.get('/api/records/').status_code, 403
+        )
+        self.assertEqual(
+            self.client.post('/api/records/', {
+                'vehicle': self.vehicle.pk,
+                'job': 1,
+                'scheduled_for': str(timezone.localdate())
+            }).status_code, 403
+        )
+        self.assertEqual(
+            self.client.post(
+                f'/api/records/{record_id}/cancel/'
+            ).status_code, 403
+        )
+
+    def test_owner_cannot_access_garage_apis(self):
+        self.client.force_authenticate(self.owner)
+
+        endpoints = [
+            '/api/garage/dashboard/',
+            '/api/garage/records/',
+            '/api/garage/jobs/',
+        ]
+
+        for endpoint in endpoints:
+            with self.subTest(endpoint=endpoint):
+                self.assertEqual(
+                    self.client.get(endpoint).status_code, 403
+                )
+
+    def test_garage_can_access_garage_apis(self):
+        self.client.force_authenticate(self.garage)
+
+        endpoints = [
+            '/api/garage/dashboard/',
+            '/api/garage/records/',
+            '/api/garage/jobs/',
+        ]
+
+        for endpoint in endpoints:
+            with self.subTest(endpoint=endpoint):
+                self.assertEqual(
+                    self.client.get(endpoint).status_code, 200
+                )
+
+    def test_unauthenticated_users_are_blocked(self):
+        endpoints = [
+            '/api/vehicles/',
+            '/api/records/',
+            '/api/garage/dashboard/',
+            '/api/garage/records/',
+            '/api/garage/jobs/',
+        ]
+
+        for endpoint in endpoints:
+            with self.subTest(endpoint=endpoint):
+                self.assertEqual(
+                    self.client.get(endpoint).status_code, 401
+                )

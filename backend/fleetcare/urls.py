@@ -8,3 +8,7 @@ urlpatterns = [
     path("api/", include("vehicles.urls")),
     path("api/", include("records.urls")),
 ]
+
+urlpatterns += [
+    path('api/', include('notifications.urls')),
+]
