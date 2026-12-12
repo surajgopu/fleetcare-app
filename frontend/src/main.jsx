@@ -45,6 +45,7 @@ import {
 import PageNavigation from './components/PageNavigation'
 import ScrollToTop from './components/ScrollToTop'
 import {useLocation} from 'react-router'
+import useData from './hooks/useData'
 import './style.css'
 
 
@@ -66,34 +67,7 @@ const today = () => new Date().toISOString().slice(0, 10)
 
 // DATA FETCHING
 
-function useData(path) {
-  const [data, setData] = useState(null)
-  const [error, setError] = useState('')
-  const [version, setVersion] = useState(0)
 
-  useEffect(() => {
-    let live = true
-
-    setData(null)
-    setError('')
-
-    if (path) {
-      request(path)
-        .then(x => live && setData(x))
-        .catch(e => live && setError(e.message))
-    }
-
-    return () => {
-      live = false
-    }
-  }, [path, version])
-
-  return {
-    data,
-    error,
-    retry: () => setVersion(v => v + 1)
-  }
-}
 
 
 // LOADING COMPONENT
@@ -1181,7 +1155,7 @@ function Account({register = false}) {
 // OWNER VEHICLES
 
 function Vehicles() {
-  const s = useData('/api/vehicles/')
+  const s = useData('/api/vehicles/', 10000)
 
   return (
     <>
@@ -1392,9 +1366,9 @@ function DueCard({r, id}) {
 function Due() {
   const {id} = useParams()
 
-  const v = useData(`/api/vehicles/${id}/`)
+  const v = useData(`/api/vehicles/${id}/`, 10000)
 
-  const s = useData(`/api/vehicles/${id}/due/`)
+  const s = useData(`/api/vehicles/${id}/due/`, 10000)
 
   return (
     <>
@@ -1585,7 +1559,7 @@ function History() {
   const {id} = useParams()
 
   const s = useData(
-    `/api/records/?status=collected&vehicle=${id}`
+    `/api/records/?status=collected&vehicle=${id}`, 10000
   )
 
   return (
@@ -1682,7 +1656,7 @@ function Booking() {
 
   const j = useData('/api/jobs/?page_size=100')
 
-  const s = useData('/api/records/')
+  const s = useData('/api/records/', 5000)
 
   const [message, setMessage] = useState('')
 
@@ -1800,7 +1774,7 @@ function Booking() {
 // GARAGE WORKSHOP QUEUE
 
 function Queue() {
-  const s = useData('/api/garage/records/')
+  const s = useData('/api/garage/records/', 5000)
 
   const [editing, setEditing] = useState(null)
 
@@ -2073,7 +2047,7 @@ function GarageJobs() {
 // GARAGE DASHBOARD
 
 function Dashboard() {
-  const s = useData('/api/garage/dashboard/')
+  const s = useData('/api/garage/dashboard/', 10000)
 
   return (
     <>
