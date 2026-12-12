@@ -1,3 +1,6 @@
+import {useToast} from './ToastProvider'
+import {useRef as useDownloadRef} from 'react'
+
 import React, {useState} from 'react'
 import {Link, useParams} from 'react-router'
 
@@ -38,18 +41,41 @@ function date(value) {
 }
 
 function DownloadButton({invoice}) {
+  const notify = useToast()
+  const downloading = useDownloadRef(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   async function download() {
+    if (downloading.current) return
+
+    downloading.current = true
+
     setBusy(true)
     setError('')
 
     try {
       await generateInvoice(invoice)
+
+      notify(
+        'success',
+        'Invoice generated',
+        'Your PDF download has been initiated.'
+      )
+
     } catch (e) {
-      setError(e.message || 'PDF download failed.')
+      const message = e.message || 'PDF download failed.'
+
+      setError(message)
+
+      notify(
+        'error',
+        'Invoice download failed',
+        message
+      )
+
     } finally {
+      downloading.current = false
       setBusy(false)
     }
   }

@@ -1,19 +1,23 @@
-import ServiceInvoice, {InvoiceList} from './components/ServiceInvoice'
+import ConfirmProvider, {useConfirm} from './components/ConfirmProvider'
+import {useToast} from './components/ToastProvider'
+
+import ToastProvider from './components/ToastProvider'
+import ErrorBoundary from './components/ErrorBoundary'
+import LoadingSkeleton from './components/LoadingSkeleton'
+
+import ResponsiveRecordTable from './components/ResponsiveRecordTable'
+import {lazy, Suspense} from 'react'
+
 import {FiFileText as InvoiceMenuIcon} from 'react-icons/fi'
 
 import NotificationBell from './components/NotificationBell'
-import Notifications from './components/Notifications'
-import MaintenanceReminders from './components/MaintenanceReminders'
+
+
 import {FiBell, FiClock} from 'react-icons/fi'
 
-import {
-  GarageDashboard,
-  GarageCustomers,
-  GarageCustomerDetail,
-  GarageWorkshop
-} from './components/GarageWorkspace'
 
-import OwnerDashboard from './components/OwnerDashboard'
+
+
 import SmartBookingForm from './components/SmartBookingForm'
 import React, {
   useState,
@@ -72,6 +76,69 @@ import './components/VehicleHealth.css'
 import {FiTrash2} from 'react-icons/fi'
 import {useCallback} from 'react'
 
+// LAZY LOADED PAGES
+
+const OwnerDashboard = lazy(
+  () => import('./components/OwnerDashboard')
+)
+
+const Notifications = lazy(
+  () => import('./components/Notifications')
+)
+
+const MaintenanceReminders = lazy(
+  () => import('./components/MaintenanceReminders')
+)
+
+const ServiceInvoice = lazy(
+  () => import('./components/ServiceInvoice')
+)
+
+const InvoiceList = lazy(
+  () => import('./components/ServiceInvoice')
+    .then(module => ({
+      default: module.InvoiceList
+    }))
+)
+
+const GarageDashboard = lazy(
+  () => import('./components/GarageWorkspace')
+    .then(module => ({
+      default: module.GarageDashboard
+    }))
+)
+
+const GarageCustomers = lazy(
+  () => import('./components/GarageWorkspace')
+    .then(module => ({
+      default: module.GarageCustomers
+    }))
+)
+
+const GarageCustomerDetail = lazy(
+  () => import('./components/GarageWorkspace')
+    .then(module => ({
+      default: module.GarageCustomerDetail
+    }))
+)
+
+const GarageWorkshop = lazy(
+  () => import('./components/GarageWorkspace')
+    .then(module => ({
+      default: module.GarageWorkshop
+    }))
+)
+
+function PageLoader() {
+  return (
+    <div className="fc-page-loader" role="status">
+      <ClipLoader color="#0f766e" size={32} />
+      <strong>Loading your workspace...</strong>
+      <span>Please wait a moment.</span>
+    </div>
+  )
+}
+
 // AUTHENTICATION CONTEXT
 
 const Auth = createContext(null)
@@ -96,21 +163,24 @@ const today = () => new Date().toISOString().slice(0, 10)
 // LOADING COMPONENT
 
 function Load({state, children}) {
-  return state.error ? (
-    <div className="empty">
-      <FiActivity />
-      <h3>Unable to load</h3>
-      <p>{state.error}</p>
-      <button onClick={state.retry}>Try again</button>
-    </div>
-  ) : state.data === null ? (
-    <div className="empty">
-      <ClipLoader color="#167d76" />
-      <p>Loading your information…</p>
-    </div>
-  ) : (
-    children(state.data)
-  )
+  if (state.error) {
+    return (
+      <div className="empty" role="alert">
+        <FiActivity />
+        <h3>Unable to load</h3>
+        <p>{state.error}</p>
+        <button onClick={state.retry}>
+          Try again
+        </button>
+      </div>
+    )
+  }
+
+  if (state.data === null) {
+    return <LoadingSkeleton count={4} variant="cards" />
+  }
+
+  return children(state.data)
 }
 
 
@@ -178,6 +248,7 @@ function Guard({children, role}) {
 // APPLICATION SHELL
 
 function Shell() {
+  const notify = useToast()
   const [user, setUser] = useState(null)
 
   const [isUserLoaded, setLoaded] = useState(
@@ -243,7 +314,7 @@ function Shell() {
         refresh: getRefreshToken()
       })
     } catch (e) {
-      alert(e.message)
+      notify('warning', 'Signed out locally', 'The server could not confirm logout.')
     } finally {
       clearTokens()
       setUser(null)
@@ -422,7 +493,7 @@ function Shell() {
 
           <div className="content"><PageNavigation />
 
-            <Routes>
+            <Suspense fallback={<LoadingSkeleton count={4} />}><Routes>
 
               {/* PUBLIC ROUTES */}
 
@@ -625,7 +696,7 @@ function Shell() {
                 }
               />
 
-            </Routes>
+            </Routes></Suspense>
 
             <footer>
               FleetCare · Your vehicle, in good hands.
@@ -2336,74 +2407,15 @@ function History() {
 // SERVICE RECORD TABLE
 
 function RecordTable({rows}) {
-  return (
-    <div className="card tablewrap">
-
-      <table>
-
-        <thead>
-
-          <tr>
-
-            {[
-              'Service',
-              'Vehicle',
-              'Date',
-              'Odometer',
-              'Final cost',
-              'Status'
-            ].map(x => (
-              <th key={x}>{x}</th>
-            ))}
-
-          </tr>
-
-        </thead>
-
-        <tbody>
-
-          {rows.map(r => (
-            <tr key={r.id}>
-
-              <td>{r.job_name}</td>
-
-              <td>{r.registration}</td>
-
-              <td>
-                {r.collected_on || r.scheduled_for}
-              </td>
-
-              <td>
-                {r.odometer_at_service ?? '—'}
-              </td>
-
-              <td>
-                {r.final_cost === null
-                  ? '—'
-                  : money(r.final_cost)}
-              </td>
-
-              <td>{r.status}</td>
-
-            </tr>
-          ))}
-
-        </tbody>
-
-      </table>
-
-      {!rows.length && (
-        <p className="empty">No records yet.</p>
-      )}
-
-    </div>
-  )
+  return <ResponsiveRecordTable rows={rows} />
 }
 
 
 // SERVICE BOOKING
 
 function Booking() {
+  const notify = useToast()
+  const confirm = useConfirm()
 
   const [p] = useSearchParams()
 
@@ -2429,9 +2441,15 @@ function Booking() {
 
     if (cancelling !== null) return
 
-    if (!window.confirm('Cancel this service booking?')) {
-      return
-    }
+    const accepted = await confirm({
+      title: 'Cancel service booking?',
+      message: 'Your scheduled appointment will be cancelled.',
+      confirmLabel: 'Cancel booking',
+      cancelLabel: 'Keep booking',
+      danger: true
+    })
+
+    if (!accepted) return
 
     setCancelling(id)
     setBookingError('')
@@ -2443,11 +2461,13 @@ function Booking() {
         'POST'
       )
 
+      notify('success', 'Booking cancelled', 'Your appointment has been cancelled.')
       s.retry()
 
     } catch (e) {
 
       setBookingError(e.message)
+      notify('error', 'Cancellation failed', e.message)
 
     } finally {
 
@@ -3081,8 +3101,8 @@ function Dashboard() {
 // APPLICATION ENTRY POINT
 
 createRoot(document.getElementById('root')).render(
-  <BrowserRouter>
+  <ErrorBoundary><ToastProvider><ConfirmProvider><BrowserRouter>
     <ScrollToTop />
     <Shell />
-  </BrowserRouter>
+  </BrowserRouter></ConfirmProvider></ToastProvider></ErrorBoundary>
 )

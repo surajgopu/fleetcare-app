@@ -1,7 +1,8 @@
 import Cookies from 'js-cookie'
 
 export const BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
+  import.meta.env.VITE_API_BASE_URL ||
+  'http://localhost:8000'
 
 export const apiUrl = path => BASE_URL + path
 
@@ -11,7 +12,7 @@ export const getAccessToken = () =>
 export const getRefreshToken = () =>
   sessionStorage.getItem('refresh')
 
-export function saveTokens({ access, refresh }) {
+export function saveTokens({access, refresh}) {
   sessionStorage.setItem('access', access)
 
   if (refresh) {
@@ -48,11 +49,16 @@ async function refreshAccessToken() {
       {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ refresh }),
+        body: JSON.stringify({refresh})
       }
     )
+
+    // Do not restore an old session after logout.
+    if (getRefreshToken() !== refresh) {
+      return null
+    }
 
     if (!response.ok) {
       clearTokens()
@@ -60,6 +66,11 @@ async function refreshAccessToken() {
     }
 
     const data = await response.json()
+
+    if (getRefreshToken() !== refresh) {
+      return null
+    }
+
     saveTokens(data)
 
     return data.access
@@ -76,34 +87,49 @@ export async function apiFetch(path, options = {}) {
   const send = token =>
     fetch(apiUrl(path), {
       ...options,
+
       headers: {
         'Content-Type': 'application/json',
+
         ...options.headers,
+
         ...(token
-          ? { Authorization: `Bearer ${token}` }
-          : {}),
-      },
+          ? {Authorization: `Bearer ${token}`}
+          : {})
+      }
     })
 
   const token = getAccessToken()
+
   let response = await send(token)
 
   const isAuthEndpoint = [
     '/api/users/login/',
     '/api/users/register/',
-    '/api/users/token/refresh/',
-  ].includes(path)
+    '/api/users/token/refresh/'
+  ].includes(path.split('?')[0])
 
   if (
     response.status === 401 &&
     token &&
     !isAuthEndpoint
   ) {
-    const newToken = await refreshAccessToken()
+    options.signal?.throwIfAborted()
+
+    const currentToken = getAccessToken()
+
+    const newToken =
+      currentToken && currentToken !== token
+        ? currentToken
+        : currentToken
+          ? await refreshAccessToken()
+          : null
+
+    options.signal?.throwIfAborted()
 
     if (newToken) {
       response = await send(newToken)
-    } else {
+    } else if (!getAccessToken()) {
       window.location.replace('/login')
     }
   }
@@ -114,26 +140,51 @@ export async function apiFetch(path, options = {}) {
 export async function request(
   path,
   method = 'GET',
-  body
+  body,
+  options = {}
 ) {
   const response = await apiFetch(path, {
+    ...options,
+
     method,
+
     ...(body !== undefined
-      ? { body: JSON.stringify(body) }
-      : {}),
+      ? {body: JSON.stringify(body)}
+      : {})
   })
 
-  const data = [204, 205].includes(response.status)
-    ? null
-    : await response.json()
+  const raw = [204, 205].includes(response.status)
+    ? ''
+    : await response.text()
+
+  let data = null
+
+  if (raw) {
+    try {
+      data = JSON.parse(raw)
+    } catch {
+      if (response.ok) {
+        throw new Error(
+          'The server returned an unexpected response.'
+        )
+      }
+    }
+  }
 
   if (!response.ok) {
+    const details =
+      data && typeof data === 'object'
+        ? Object.entries(data)
+            .map(([key, value]) =>
+              `${key}: ${value}`
+            )
+            .join('; ')
+        : ''
+
     throw new Error(
       data?.detail ||
-        Object.entries(data || {})
-          .map(([key, value]) => `${key}: ${value}`)
-          .join('; ') ||
-        `Request failed: ${response.status}`
+      details ||
+      `Request failed: ${response.status}`
     )
   }
 

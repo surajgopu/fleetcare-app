@@ -1,0 +1,227 @@
+.rr-container {
+  width: 100%;
+  min-width: 0;
+  margin: 18px 0;
+}
+
+.rr-desktop {
+  overflow-x: auto;
+  background: #ffffff;
+  border: 1px solid #dce5e7;
+  border-radius: 16px;
+}
+
+.rr-desktop table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rr-desktop th {
+  padding: 16px;
+  background: #f4f8f9;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.rr-desktop td {
+  padding: 18px 16px;
+  font-size: 13px;
+  border-bottom: 1px solid #e8eef0;
+}
+
+.rr-desktop tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.rr-desktop tbody tr:hover {
+  background: #f8fbfb;
+}
+
+.rr-desktop td small {
+  display: block;
+  color: #64748b;
+  margin-top: 6px;
+  font-size: 11px;
+}
+
+.rr-mobile {
+  display: none;
+}
+
+.rr-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: normal;
+}
+
+.rr-booked {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.rr-in_service {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.rr-ready {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+.rr-collected {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.rr-cancelled {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.rr-invoice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid #b8ded8;
+  border-radius: 9px;
+  background: #f0fdfa;
+  color: #0f766e;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rr-invoice:hover {
+  background: #ccfbf1;
+}
+
+.rr-empty {
+  padding: 40px 20px;
+  text-align: center;
+  background: white;
+  border: 1px solid #dce5e7;
+  border-radius: 16px;
+  color: #64748b;
+}
+
+.rr-empty > svg {
+  color: #0f766e;
+}
+
+@media (max-width: 700px) {
+  .rr-desktop {
+    display: none;
+  }
+
+  .rr-mobile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .rr-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid #dce5e7;
+    border-radius: 15px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
+  }
+
+  .rr-card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .rr-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    background: #e1f5f2;
+    color: #0f766e;
+    border-radius: 12px;
+    font-size: 22px;
+  }
+
+  .rr-card-title {
+    min-width: 0;
+  }
+
+  .rr-card-title h3 {
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0 0 5px;
+    overflow-wrap: anywhere;
+  }
+
+  .rr-card-title p {
+    font-size: 12px;
+    color: #64748b;
+    margin: 0;
+  }
+
+  .rr-card-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .rr-card-status small {
+    color: #64748b;
+    font-size: 11px;
+  }
+
+  .rr-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+    padding: 16px 0;
+    border-top: 1px solid #e8eef0;
+    border-bottom: 1px solid #e8eef0;
+  }
+
+  .rr-details > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .rr-details span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #64748b;
+    font-size: 11px;
+  }
+
+  .rr-details strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .rr-details .rr-price {
+    font-size: 17px;
+    color: #0f766e;
+  }
+
+  .rr-card .rr-invoice {
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+}

@@ -486,7 +486,7 @@ export default function SmartBookingForm({
       </form>
 
 
-      <aside className="panel sb-summary">
+      <div className="panel sb-summary">
 
         <h3>Booking summary</h3>
 
@@ -576,7 +576,7 @@ export default function SmartBookingForm({
 
         </div>
 
-      </aside>
+      </div>
 
     </div>
   )

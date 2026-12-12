@@ -1451,3 +1451,264 @@ header .account small {
     grid-template-columns: 1fr;
   }
 }
+/* FLEETCARE PAGE LOADER */
+
+.fc-page-loader {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 360px;
+  gap: 16px;
+  padding: 32px;
+  text-align: center;
+}
+
+.fc-page-loader strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: #17353d;
+}
+
+.fc-page-loader > span {
+  color: #64748b;
+  font-size: 13px;
+}
+/* =========================================
+   FLEETCARE V2 — FINAL VISUAL POLISH
+========================================= */
+
+:root {
+  --fc-primary: #0f766e;
+  --fc-primary-dark: #115e59;
+  --fc-text: #17353d;
+  --fc-muted: #64748b;
+  --fc-border: #dce5e7;
+  --fc-surface: #ffffff;
+  --fc-radius: 16px;
+}
+
+/* Content layout */
+
+main,
+.content {
+  min-width: 0;
+}
+
+/* Service catalogue */
+
+.job.card {
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius);
+  overflow: hidden;
+  background: var(--fc-surface);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
+  transition:
+    transform .2s ease,
+    box-shadow .2s ease,
+    border-color .2s ease;
+}
+
+@media (hover: hover) {
+  .job.card:hover {
+    transform: translateY(-3px);
+    border-color: #a7d6cf;
+    box-shadow: 0 10px 26px rgba(15, 118, 110, .09);
+  }
+}
+
+.job .jobart {
+  background: linear-gradient(
+    135deg,
+    #dff3ef,
+    #edf7f5
+  );
+  color: var(--fc-primary);
+}
+
+.job .jobbody {
+  padding: 20px;
+  min-width: 0;
+}
+
+.job .jobbody h3 {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.job .chips {
+  flex-wrap: wrap;
+}
+
+.job .cardfoot {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Vehicle cards */
+
+.vehicle-grid > article,
+.vehicle-grid > .card {
+  min-width: 0;
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
+}
+
+/* Smart booking summary */
+
+.sb-summary {
+  position: static;
+  inset: auto;
+  display: block;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  max-height: none;
+  padding: 22px;
+  background: white;
+  color: var(--fc-text);
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius);
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.sb-summary h2,
+.sb-summary h3,
+.sb-summary strong {
+  color: var(--fc-text);
+}
+
+.sb-summary p,
+.sb-summary small {
+  color: var(--fc-muted);
+}
+
+/* Booking cards */
+
+.sb-booking-card {
+  min-width: 0;
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--fc-border);
+  border-radius: var(--fc-radius);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
+}
+
+.sb-booking-top {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Keyboard accessibility */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #5eead4;
+  outline-offset: 3px;
+}
+
+/* Mobile header and page layout */
+
+@media (max-width: 650px) {
+  main > header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    box-sizing: border-box;
+  }
+
+  main > header .account {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin-left: auto;
+  }
+
+  main > header .account > span:not(.avatar) {
+    min-width: 0;
+    max-width: 100px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  main > header .avatar {
+    flex-shrink: 0;
+  }
+
+  main > header .mobile,
+  main > header .ghost {
+    flex-shrink: 0;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .content {
+    padding: 14px;
+  }
+
+  .heading {
+    gap: 14px;
+  }
+
+  .heading h1 {
+    font-size: 26px;
+    line-height: 1.3;
+    letter-spacing: -.5px;
+  }
+
+  .heading p {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .job .jobbody {
+    padding: 16px;
+  }
+
+  .sb-summary,
+  .sb-booking-card {
+    padding: 16px;
+  }
+
+  .form input,
+  .form select,
+  .form textarea {
+    max-width: 100%;
+    font-size: 16px;
+    box-sizing: border-box;
+  }
+
+  .vehicle-card-footer {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 360px) {
+  main > header .account > span:not(.avatar) {
+    max-width: 65px;
+    font-size: 11px;
+  }
+
+  main > header {
+    gap: 6px;
+    padding: 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .job.card {
+    transition: none;
+  }
+
+  .job.card:hover {
+    transform: none;
+  }
+}
