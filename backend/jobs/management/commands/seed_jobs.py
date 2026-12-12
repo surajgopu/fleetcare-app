@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from users.models import User
 from jobs.models import JobType
+from jobs.service_rules import SERVICE_RULES
 from vehicles.models import Vehicle
 from vehicles.utils import normalize_registration
 from records.models import ServiceRecord
@@ -110,6 +111,8 @@ class Command(BaseCommand):
                         garage=garage,
                         workshop_name='AutoCare Point',
                         standard_cost=500 + i * 145,
+
+                        **SERVICE_RULES[name],
 
                         interval_km=(
                             None if i in range(41, 55)

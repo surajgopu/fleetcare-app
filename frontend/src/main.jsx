@@ -1,3 +1,4 @@
+import SmartBookingForm from './components/SmartBookingForm'
 import React, {
   useState,
   useEffect,
@@ -49,6 +50,9 @@ import useData from './hooks/useData'
 import './style.css'
 import VehicleIcon, {getVehicleTypeLabel} from './components/VehicleIcon'
 import DeleteVehicleDialog from './components/DeleteVehicleDialog'
+import VehicleHealth from './components/VehicleHealth'
+import ServiceCompatibility from './components/ServiceCompatibility'
+import './components/VehicleHealth.css'
 import {FiTrash2} from 'react-icons/fi'
 import {useCallback} from 'react'
 
@@ -583,7 +587,9 @@ function JobCard({j, showViewService = true}) {
 
         </div>
 
-        <div className="cardfoot">
+        <ServiceCompatibility job={j} />
+
+<div className="cardfoot">
 
           <strong>{money(j.standard_cost)}</strong>
 
@@ -992,7 +998,38 @@ function Form({
 
           {title}
 
-          {type === 'select' ? (
+          {type === 'multiselect' ? (
+  <div className="compatibility-options">
+    {options.map(o => {
+      const value = o.value ?? o
+      const selected = values[key] || []
+
+      return (
+        <label className="compatibility-option" key={value}>
+          <input
+            type="checkbox"
+            checked={selected.includes(value)}
+            onChange={e =>
+              set(previous => ({
+                ...previous,
+                [key]: e.target.checked
+                  ? [...(previous[key] || []), value]
+                  : (previous[key] || []).filter(
+                      item => item !== value
+                    )
+              }))
+            }
+          />
+          <span>{o.label ?? o}</span>
+        </label>
+      )
+    })}
+
+    <small>
+      No selection means all options are supported.
+    </small>
+  </div>
+) : type === 'select' ? (
             <select
               required
               value={values[key] ?? ''}
@@ -1165,98 +1202,162 @@ function Account({register = false}) {
 // OWNER VEHICLES
 
 function Vehicles() {
-
   const s = useData('/api/vehicles/', 10000)
 
   const [selectedVehicle, setSelectedVehicle] = useState(null)
-
   const [successMessage, setSuccessMessage] = useState('')
-
   const [deletedIds, setDeletedIds] = useState([])
 
+  const initialFilters = {
+    search: '',
+    type: '',
+    fuel: '',
+    health: '',
+    sort: 'default'
+  }
 
-  // Close the confirmation dialog.
+  const [filters, setFilters] = useState(initialFilters)
+
+  function changeFilter(key, value) {
+    setFilters(previous => ({
+      ...previous,
+      [key]: value
+    }))
+  }
+
+  function clearFilters() {
+    setFilters(initialFilters)
+  }
 
   const closeDeleteDialog = useCallback(() => {
-
     setSelectedVehicle(null)
-
   }, [])
 
-
-  // Open the confirmation dialog.
-
   function openDeleteDialog(vehicle) {
-
     setSuccessMessage('')
-
     setSelectedVehicle(vehicle)
   }
 
-
-  // Handle successful vehicle deletion.
-
   function handleVehicleDeleted(vehicleId) {
-
-    setDeletedIds(previous => [
-      ...previous,
-      vehicleId
-    ])
-
+    setDeletedIds(previous => [...previous, vehicleId])
     setSelectedVehicle(null)
-
-    setSuccessMessage(
-      'Vehicle deleted successfully.'
-    )
-
+    setSuccessMessage('Vehicle deleted successfully.')
     s.retry()
   }
 
-
-  // Automatically dismiss the success message.
-
   useEffect(() => {
-
     if (!successMessage) return
 
     const timer = setTimeout(() => {
-
       setSuccessMessage('')
-
     }, 5000)
 
     return () => clearTimeout(timer)
-
   }, [successMessage])
 
+  function getVisibleVehicles(vehicles) {
+    const search = filters.search
+      .trim()
+      .toLowerCase()
+
+    const normalizedSearch = search.replace(/[\s-]+/g, '')
+
+    const result = vehicles.filter(v => {
+      const name = `${v.make} ${v.model}`.toLowerCase()
+
+      const registration = v.registration
+        .toLowerCase()
+        .replace(/[\s-]+/g, '')
+
+      const matchesSearch =
+        !search ||
+        name.includes(search) ||
+        registration.includes(normalizedSearch)
+
+      const matchesType =
+        !filters.type ||
+        v.vehicle_type === filters.type
+
+      const matchesFuel =
+        !filters.fuel ||
+        v.fuel === filters.fuel
+
+      const matchesHealth =
+        !filters.health ||
+        v.health_status === filters.health
+
+      return (
+        !deletedIds.includes(v.id) &&
+        matchesSearch &&
+        matchesType &&
+        matchesFuel &&
+        matchesHealth
+      )
+    })
+
+    switch (filters.sort) {
+      case 'name':
+        result.sort((a, b) =>
+          `${a.make} ${a.model}`.localeCompare(
+            `${b.make} ${b.model}`
+          )
+        )
+        break
+
+      case 'health_low':
+        result.sort((a, b) =>
+          (a.health_score ?? Infinity) -
+          (b.health_score ?? Infinity)
+        )
+        break
+
+      case 'health_high':
+        result.sort((a, b) =>
+          (b.health_score ?? -1) -
+          (a.health_score ?? -1)
+        )
+        break
+
+      case 'odometer_high':
+        result.sort((a, b) =>
+          b.current_odometer - a.current_odometer
+        )
+        break
+
+      case 'odometer_low':
+        result.sort((a, b) =>
+          a.current_odometer - b.current_odometer
+        )
+        break
+
+      case 'overdue':
+        result.sort((a, b) =>
+          b.overdue_count - a.overdue_count
+        )
+        break
+
+      default:
+        result.sort((a, b) => a.id - b.id)
+    }
+
+    return result
+  }
 
   return (
-
     <>
-
       <Heading
         title="My vehicles"
-        desc="A complete view of your vehicle health."
+        desc="Manage your vehicles and stay ahead of maintenance."
         action={
-          <Link
-            className="button"
-            to="/vehicles/new"
-          >
+          <Link className="button" to="/vehicles/new">
             <FiPlus /> Add vehicle
           </Link>
         }
       />
 
-
       {successMessage && (
-
-        <div
-          className="vehicle-delete-success"
-          role="status"
-        >
-
+        <div className="vehicle-delete-success" role="status">
           <FiShield size={20} />
-
           <span>{successMessage}</span>
 
           <button
@@ -1266,218 +1367,340 @@ function Vehicles() {
           >
             &times;
           </button>
-
         </div>
-
       )}
 
-
       <Load state={s}>
-
         {d => {
-
-          const visibleVehicles = d.filter(
+          const allVehicles = d.filter(
             v => !deletedIds.includes(v.id)
           )
 
+          const visibleVehicles = getVisibleVehicles(d)
+
+          const activeFilters = Object.keys(initialFilters)
+            .some(key => filters[key] !== initialFilters[key])
+
           return (
-
-            <div className="cards vehicle-grid">
-
-              {visibleVehicles.map(v => (
-
-                <article
-                  className="card panel vehicle-card"
-                  key={v.id}
-                >
-
-                  <div className="vehicle-card-header">
-
-                    <div className="vehicleart">
-
-                      <VehicleIcon
-                        type={v.vehicle_type}
-                        size={36}
-                      />
-
-                    </div>
-
-
-                    <div className="vehicle-card-header-actions">
-
-                      <span className="vehicle-type-label">
-
-                        {getVehicleTypeLabel(
-                          v.vehicle_type
-                        )}
-
-                      </span>
-
-
-                      <button
-                        type="button"
-                        className="vehicle-delete-button"
-                        onClick={() => openDeleteDialog(v)}
-                        title="Delete vehicle"
-                        aria-label={
-                          `Delete ${v.make} ${v.model}`
-                        }
-                      >
-
-                        <FiTrash2 size={18} />
-
-                      </button>
-
-                    </div>
-
-                  </div>
-
-
-                  <div className="vehicle-card-details">
-
-                    <h2>
-
-                      {v.make} {v.model}
-
-                    </h2>
-
-
-                    <span className="vehicle-registration">
-
-                      {v.registration}
-
-                    </span>
-
-
-                    <p className="vehicle-meta">
-
-                      {v.year} · {v.fuel}
-
-                    </p>
-
-                  </div>
-
-
-                  <div className="vehicle-odometer">
-
-                    <small>Current odometer</small>
-
-                    <h3>
-
-                      {num(v.current_odometer)}
-
-                      <span> km</span>
-
-                    </h3>
-
-                  </div>
-
-
-                  <div className="vehicle-maintenance-status">
-
-                    <span
-                      className={
-                        'pill ' +
-                        (
-                          v.overdue_count
-                            ? 'overdue'
-                            : 'fine'
-                        )
-                      }
-                    >
-
-                      {v.overdue_count
-                        ? `${v.overdue_count} overdue`
-                        : 'All up to date'}
-
-                    </span>
-
-                  </div>
-
-
-                  <div className="cardfoot vehicle-card-footer">
-
-                    <Link
-                      className="vehicle-edit-button"
-                      to={`/vehicles/${v.id}/edit`}
-                    >
-
-                      Edit vehicle
-
-                    </Link>
-
-
-                    <Link
-                      className="vehicle-maintenance-button"
-                      to={`/vehicles/${v.id}`}
-                    >
-
-                      View maintenance <FiArrowRight />
-
-                    </Link>
-
-                  </div>
-
-                </article>
-
-              ))}
-
-
-              {!visibleVehicles.length && (
-
-                <div className="empty vehicle-empty">
-
-                  <VehicleIcon
-                    type="car"
-                    size={48}
-                  />
-
-                  <h3>No vehicles registered</h3>
-
-                  <p>
-
-                    Register your first vehicle to start
-                    tracking its maintenance.
-
-                  </p>
-
-                  <Link
-                    className="button"
-                    to="/vehicles/new"
-                  >
-
-                    <FiPlus /> Add your first vehicle
-
-                  </Link>
-
+            <>
+              <div className="vf-overview">
+
+                <div className="card panel vf-metric">
+                  <small>Total vehicles</small>
+                  <strong>{allVehicles.length}</strong>
                 </div>
 
+                <div className="card panel vf-metric">
+                  <small>Up-to-date services</small>
+                  <strong className="vf-green">
+                    {allVehicles.reduce(
+                      (sum, v) => sum + (v.fine_count || 0), 0
+                    )}
+                  </strong>
+                </div>
+
+                <div className="card panel vf-metric">
+                  <small>Due soon</small>
+                  <strong className="vf-orange">
+                    {allVehicles.reduce(
+                      (sum, v) => sum + (v.soon_count || 0), 0
+                    )}
+                  </strong>
+                </div>
+
+                <div className="card panel vf-metric">
+                  <small>Overdue services</small>
+                  <strong className="vf-red">
+                    {allVehicles.reduce(
+                      (sum, v) => sum + (v.overdue_count || 0), 0
+                    )}
+                  </strong>
+                </div>
+
+              </div>
+
+              {allVehicles.length > 0 && (
+                <section className="card panel vf-filters">
+
+                  <div className="vf-filter-heading">
+                    <h3>Find your vehicle</h3>
+
+                    {activeFilters && (
+                      <button
+                        type="button"
+                        className="vf-reset"
+                        onClick={clearFilters}
+                      >
+                        Clear filters
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="vf-filter-grid">
+
+                    <label className="vf-search-field">
+                      Search vehicles
+
+                      <div className="vf-search">
+                        <FiSearch />
+
+                        <input
+                          type="search"
+                          placeholder="Brand, model or registration"
+                          value={filters.search}
+                          onChange={e =>
+                            changeFilter('search', e.target.value)
+                          }
+                        />
+                      </div>
+                    </label>
+
+                    <label>
+                      Vehicle type
+
+                      <select
+                        value={filters.type}
+                        onChange={e =>
+                          changeFilter('type', e.target.value)
+                        }
+                      >
+                        <option value="">All types</option>
+
+                        {[
+                          'car', 'scooter', 'motorcycle',
+                          'suv', 'van', 'truck', 'other'
+                        ].map(type => (
+                          <option key={type} value={type}>
+                            {getVehicleTypeLabel(type)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label>
+                      Fuel type
+
+                      <select
+                        value={filters.fuel}
+                        onChange={e =>
+                          changeFilter('fuel', e.target.value)
+                        }
+                      >
+                        <option value="">All fuels</option>
+
+                        {[
+                          'Petrol', 'Diesel', 'Electric',
+                          'Hybrid', 'CNG'
+                        ].map(fuel => (
+                          <option key={fuel}>{fuel}</option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label>
+                      Maintenance status
+
+                      <select
+                        value={filters.health}
+                        onChange={e =>
+                          changeFilter('health', e.target.value)
+                        }
+                      >
+                        <option value="">All statuses</option>
+                        <option value="excellent">Excellent</option>
+                        <option value="good">Good</option>
+                        <option value="needs_attention">
+                          Needs attention
+                        </option>
+                        <option value="poor">Poor</option>
+                        <option value="critical">Critical</option>
+                        <option value="not_available">
+                          Not available
+                        </option>
+                      </select>
+                    </label>
+
+                    <label>
+                      Sort by
+
+                      <select
+                        value={filters.sort}
+                        onChange={e =>
+                          changeFilter('sort', e.target.value)
+                        }
+                      >
+                        <option value="default">Default</option>
+                        <option value="name">Name: A to Z</option>
+                        <option value="health_low">
+                          Health: low to high
+                        </option>
+                        <option value="health_high">
+                          Health: high to low
+                        </option>
+                        <option value="odometer_high">
+                          Highest odometer
+                        </option>
+                        <option value="odometer_low">
+                          Lowest odometer
+                        </option>
+                        <option value="overdue">
+                          Most overdue services
+                        </option>
+                      </select>
+                    </label>
+
+                  </div>
+
+                  <div className="vf-results" role="status">
+                    Showing {visibleVehicles.length} of{' '}
+                    {allVehicles.length} vehicles
+                  </div>
+
+                </section>
               )}
 
-            </div>
+              {s.refreshError && (
+                <p className="vf-refresh-warning" role="status">
+                  Live refresh unavailable. Showing last loaded data.
+                </p>
+              )}
 
+              <div className="cards vehicle-grid">
+
+                {visibleVehicles.map(v => (
+                  <article
+                    className="card panel vehicle-card"
+                    key={v.id}
+                  >
+                    <div className="vehicle-card-header">
+
+                      <div className="vehicleart">
+                        <VehicleIcon
+                          type={v.vehicle_type}
+                          size={36}
+                        />
+                      </div>
+
+                      <div className="vehicle-card-header-actions">
+
+                        <span className="vehicle-type-label">
+                          {getVehicleTypeLabel(v.vehicle_type)}
+                        </span>
+
+                        <button
+                          type="button"
+                          className="vehicle-delete-button"
+                          onClick={() => openDeleteDialog(v)}
+                          title="Delete vehicle"
+                          aria-label={`Delete ${v.make} ${v.model}`}
+                        >
+                          <FiTrash2 size={18} />
+                        </button>
+
+                      </div>
+                    </div>
+
+                    <div className="vehicle-card-details">
+
+                      <h2>{v.make} {v.model}</h2>
+
+                      <span className="vehicle-registration">
+                        {v.registration}
+                      </span>
+
+                      <p className="vehicle-meta">
+                        {v.year} &middot; {v.fuel}
+                      </p>
+
+                    </div>
+
+                    <div className="vehicle-odometer">
+                      <small>Current odometer</small>
+
+                      <h3>
+                        {num(v.current_odometer)}
+                        <span> km</span>
+                      </h3>
+                    </div>
+
+                    <VehicleHealth vehicle={v} />
+
+                    <div className="cardfoot vehicle-card-footer">
+
+                      <Link
+                        className="vehicle-edit-button"
+                        to={`/vehicles/${v.id}/edit`}
+                      >
+                        Edit vehicle
+                      </Link>
+
+                      <Link
+                        className="vehicle-maintenance-button"
+                        to={`/vehicles/${v.id}`}
+                      >
+                        View maintenance <FiArrowRight />
+                      </Link>
+
+                    </div>
+
+                  </article>
+                ))}
+
+                {!visibleVehicles.length && (
+                  <div className="empty vehicle-empty">
+
+                    <VehicleIcon type="car" size={48} />
+
+                    {allVehicles.length ? (
+                      <>
+                        <h3>No matching vehicles</h3>
+                        <p>Try changing your search or filters.</p>
+
+                        <button
+                          type="button"
+                          onClick={clearFilters}
+                        >
+                          Clear filters
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <h3>No vehicles registered</h3>
+
+                        <p>
+                          Register your first vehicle to start
+                          tracking its maintenance.
+                        </p>
+
+                        <Link
+                          className="button"
+                          to="/vehicles/new"
+                        >
+                          <FiPlus /> Add your first vehicle
+                        </Link>
+                      </>
+                    )}
+
+                  </div>
+                )}
+
+              </div>
+            </>
           )
         }}
-
       </Load>
 
-
       {selectedVehicle && (
-
         <DeleteVehicleDialog
           key={selectedVehicle.id}
           vehicle={selectedVehicle}
           onClose={closeDeleteDialog}
           onDeleted={handleVehicleDeleted}
         />
-
       )}
-
     </>
-
   )
 }
-
 
 // VEHICLE REGISTRATION
 
@@ -1788,7 +2011,7 @@ function Due() {
 
       <Load state={v}>
         {d => (
-          <Heading
+          <><Heading
             title={`${d.make} ${d.model}`}
             desc={`${d.registration} · ${num(d.current_odometer)} km`}
             action={
@@ -1810,7 +2033,7 @@ function Due() {
 
               </div>
             }
-          />
+          /><div className="vf-detail-health"><VehicleHealth vehicle={d} /></div></>
         )}
       </Load>
 
@@ -2074,6 +2297,7 @@ function RecordTable({rows}) {
 // SERVICE BOOKING
 
 function Booking() {
+
   const [p] = useSearchParams()
 
   const v = useData('/api/vehicles/')
@@ -2082,118 +2306,221 @@ function Booking() {
 
   const s = useData('/api/records/', 5000)
 
-  const [message, setMessage] = useState('')
+  const [cancelling, setCancelling] = useState(null)
+
+  const [bookingError, setBookingError] = useState('')
+
+  const statusLabels = {
+    booked: 'Booked',
+    in_service: 'In service',
+    ready: 'Ready for collection',
+    collected: 'Collected',
+    cancelled: 'Cancelled'
+  }
+
+  async function cancelBooking(id) {
+
+    if (cancelling !== null) return
+
+    if (!window.confirm('Cancel this service booking?')) {
+      return
+    }
+
+    setCancelling(id)
+    setBookingError('')
+
+    try {
+
+      await request(
+        `/api/records/${id}/cancel/`,
+        'POST'
+      )
+
+      s.retry()
+
+    } catch (e) {
+
+      setBookingError(e.message)
+
+    } finally {
+
+      setCancelling(null)
+    }
+  }
 
   return (
     <>
 
       <Heading
         title="Book a service"
-        desc="Choose a vehicle, service and appointment date."
+        desc="Find compatible services and schedule your next appointment."
       />
 
       <Load state={v}>
         {vs => (
+
           <Load state={j}>
             {js => (
-              <Form
-                initial={{
-                  vehicle: p.get('vehicle') || '',
-                  job: p.get('job') || '',
-                  scheduled_for: today()
-                }}
-                fields={[
-                  [
-                    'vehicle',
-                    'Vehicle',
-                    'select',
-                    vs.map(x => ({
-                      value: x.id,
-                      label: x.registration + ' · ' + x.model
-                    }))
-                  ],
-                  [
-                    'job',
-                    'Service',
-                    'select',
-                    js.results.map(x => ({
-                      value: x.id,
-                      label:
-                        x.name + ' · ' + money(x.standard_cost)
-                    }))
-                  ],
-                  [
-                    'scheduled_for',
-                    'Appointment date',
-                    'date'
-                  ]
-                ]}
-                label="Confirm booking"
-                submit={async x => {
-                  await request('/api/records/', 'POST', x)
 
-                  setMessage('Service booked successfully.')
-
-                  s.retry()
-                }}
+              <SmartBookingForm
+                vehicles={vs}
+                jobs={js.results}
+                initialVehicle={p.get('vehicle') || ''}
+                initialJob={p.get('job') || ''}
+                onBooked={() => s.retry()}
               />
+
             )}
           </Load>
+
         )}
       </Load>
 
-      {message && (
-        <p className="strip">{message}</p>
+      <div className="sb-bookings-heading">
+
+        <div>
+
+          <h2>Your bookings</h2>
+
+          <p>
+            View and manage your service appointments.
+          </p>
+
+        </div>
+
+        <span className="sb-live">
+          <span />
+          Auto updates
+        </span>
+
+      </div>
+
+      {bookingError && (
+
+        <div className="sb-feedback sb-error" role="alert">
+          {bookingError}
+        </div>
+
       )}
 
-      <h2>Your bookings</h2>
+      {s.refreshError && (
+
+        <div className="sb-notice">
+          Could not refresh bookings. Retrying automatically.
+        </div>
+
+      )}
 
       <Load state={s}>
         {d => (
-          <div className="cards">
 
-            {d.map(r => (
-              <div className="card panel" key={r.id}>
+          d.length === 0 ? (
 
-                <h3>{r.job_name}</h3>
+            <div className="panel sb-empty">
 
-                <p>
-                  {r.scheduled_for} · {r.status}
-                </p>
+              <FiTool size={32} />
 
-                <p>{money(r.cost)}</p>
+              <h3>No service bookings yet</h3>
 
-                {r.status === 'booked' && (
-                  <button
-                    onClick={async () => {
-                      try {
-                        await request(
-                          `/api/records/${r.id}/cancel/`,
-                          'POST'
-                        )
+              <p>
+                Book your first service using the form above.
+              </p>
 
-                        s.retry()
+            </div>
 
-                      } catch (e) {
-                        alert(e.message)
-                      }
-                    }}
-                  >
-                    Cancel booking
-                  </button>
-                )}
+          ) : (
 
-              </div>
-            ))}
+            <div className="sb-booking-grid">
 
-          </div>
+              {d.map(r => (
+
+                <div
+                  className="panel sb-booking-card"
+                  key={r.id}
+                >
+
+                  <div className="sb-booking-top">
+
+                    <span className="sb-booking-id">
+                      Booking #{r.id}
+                    </span>
+
+                    <span
+                      className={`sb-status sb-status-${r.status}`}
+                    >
+
+                      {statusLabels[r.status] || r.status}
+
+                    </span>
+
+                  </div>
+
+                  <h3>{r.job_name}</h3>
+
+                  <p>{r.workshop_name}</p>
+
+                  <div className="sb-booking-info">
+
+                    <div>
+
+                      <small>Appointment</small>
+
+                      <strong>{r.scheduled_for}</strong>
+
+                    </div>
+
+                    <div>
+
+                      <small>Quoted cost</small>
+
+                      <strong>{money(r.cost)}</strong>
+
+                    </div>
+
+                    {r.final_cost != null && (
+
+                      <div>
+
+                        <small>Final cost</small>
+
+                        <strong>{money(r.final_cost)}</strong>
+
+                      </div>
+
+                    )}
+
+                  </div>
+
+                  {r.status === 'booked' && (
+
+                    <button
+                      className="sb-cancel"
+                      disabled={cancelling !== null}
+                      onClick={() => cancelBooking(r.id)}
+                    >
+
+                      {cancelling === r.id
+                        ? 'Cancelling...'
+                        : 'Cancel booking'}
+
+                    </button>
+
+                  )}
+
+                </div>
+
+              ))}
+
+            </div>
+
+          )
+
         )}
       </Load>
 
     </>
   )
 }
-
 
 // GARAGE WORKSHOP QUEUE
 
@@ -2344,9 +2671,49 @@ function GarageJobs() {
       {edit && (
         <Form
           key={edit.id || 'new'}
-          initial={edit}
+          initial={{
+  ...edit,
+  applicable_vehicle_types:
+    edit.applicable_vehicle_types || [],
+  applicable_fuels:
+    edit.applicable_fuels || [],
+  include_in_maintenance:
+    String(edit.include_in_maintenance ?? true)
+}}
           fields={[
             ['name', 'Name'],
+
+[
+  'applicable_vehicle_types',
+  'Compatible vehicle types',
+  'multiselect',
+  [
+    {value: 'car', label: 'Car'},
+    {value: 'scooter', label: 'Scooter'},
+    {value: 'motorcycle', label: 'Motorcycle'},
+    {value: 'suv', label: 'SUV'},
+    {value: 'van', label: 'Van'},
+    {value: 'truck', label: 'Truck'},
+    {value: 'other', label: 'Other'}
+  ]
+],
+
+[
+  'applicable_fuels',
+  'Compatible fuel types',
+  'multiselect',
+  ['Petrol', 'Diesel', 'Electric', 'Hybrid', 'CNG']
+],
+
+[
+  'include_in_maintenance',
+  'Include in maintenance tracking',
+  'select',
+  [
+    {value: 'true', label: 'Yes - Scheduled maintenance'},
+    {value: 'false', label: 'No - On-demand service'}
+  ]
+],
             ['workshop_name', 'Workshop'],
             [
               'category',
@@ -2381,7 +2748,13 @@ function GarageJobs() {
           submit={async x => {
             const body = {
               ...x,
-              interval_km: x.interval_km || null,
+              applicable_vehicle_types:
+  x.applicable_vehicle_types || [],
+applicable_fuels:
+  x.applicable_fuels || [],
+include_in_maintenance:
+  String(x.include_in_maintenance) === 'true',
+interval_km: x.interval_km || null,
               interval_months: x.interval_months || null,
               is_authorised_only:
                 String(x.is_authorised_only) === 'true'
