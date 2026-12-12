@@ -38,44 +38,51 @@ function getBreadcrumbs(pathname) {
     }
   }
 
-  // VEHICLE MANAGEMENT
+// VEHICLE MANAGEMENT
 
-  else if (parts[0] === 'vehicles') {
+else if (parts[0] === 'vehicles') {
+  breadcrumbs.push({
+    label: 'My vehicles',
+    path: '/vehicles'
+  })
+
+  if (parts[1] === 'new') {
     breadcrumbs.push({
-      label: 'My vehicles',
-      path: '/vehicles'
+      label: 'Add vehicle',
+      path: '/vehicles/new'
+    })
+  }
+
+  else if (parts[1]) {
+    const vehicleId = parts[1]
+
+    breadcrumbs.push({
+      label: 'Maintenance',
+      path: `/vehicles/${vehicleId}`
     })
 
-    if (parts[1] === 'new') {
+    if (parts[2] === 'edit') {
       breadcrumbs.push({
-        label: 'Add vehicle',
-        path: '/vehicles/new'
+        label: 'Edit vehicle',
+        path: `/vehicles/${vehicleId}/edit`
       })
     }
 
-    else if (parts[1]) {
-      const vehicleId = parts[1]
-
+    if (parts[2] === 'odometer') {
       breadcrumbs.push({
-        label: 'Maintenance',
-        path: `/vehicles/${vehicleId}`
+        label: 'Update odometer',
+        path: `/vehicles/${vehicleId}/odometer`
       })
+    }
 
-      if (parts[2] === 'odometer') {
-        breadcrumbs.push({
-          label: 'Update odometer',
-          path: `/vehicles/${vehicleId}/odometer`
-        })
-      }
-
-      if (parts[2] === 'history') {
-        breadcrumbs.push({
-          label: 'Service history',
-          path: `/vehicles/${vehicleId}/history`
-        })
-      }
+    if (parts[2] === 'history') {
+      breadcrumbs.push({
+        label: 'Service history',
+        path: `/vehicles/${vehicleId}/history`
+      })
     }
   }
+}
 
   // SERVICE BOOKING
 

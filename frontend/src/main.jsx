@@ -47,7 +47,10 @@ import ScrollToTop from './components/ScrollToTop'
 import {useLocation} from 'react-router'
 import useData from './hooks/useData'
 import './style.css'
-
+import VehicleIcon, {getVehicleTypeLabel} from './components/VehicleIcon'
+import DeleteVehicleDialog from './components/DeleteVehicleDialog'
+import {FiTrash2} from 'react-icons/fi'
+import {useCallback} from 'react'
 
 // AUTHENTICATION CONTEXT
 
@@ -429,7 +432,14 @@ function Shell() {
                   </Guard>
                 }
               />
-
+              <Route
+                path="/vehicles/:id/edit"
+                element={
+                    <Guard role="owner">
+                        <EditVehicle />
+                    </Guard>
+                }
+              />
               <Route
                 path="/vehicles/:id/odometer"
                 element={
@@ -1155,79 +1165,316 @@ function Account({register = false}) {
 // OWNER VEHICLES
 
 function Vehicles() {
+
   const s = useData('/api/vehicles/', 10000)
 
+  const [selectedVehicle, setSelectedVehicle] = useState(null)
+
+  const [successMessage, setSuccessMessage] = useState('')
+
+  const [deletedIds, setDeletedIds] = useState([])
+
+
+  // Close the confirmation dialog.
+
+  const closeDeleteDialog = useCallback(() => {
+
+    setSelectedVehicle(null)
+
+  }, [])
+
+
+  // Open the confirmation dialog.
+
+  function openDeleteDialog(vehicle) {
+
+    setSuccessMessage('')
+
+    setSelectedVehicle(vehicle)
+  }
+
+
+  // Handle successful vehicle deletion.
+
+  function handleVehicleDeleted(vehicleId) {
+
+    setDeletedIds(previous => [
+      ...previous,
+      vehicleId
+    ])
+
+    setSelectedVehicle(null)
+
+    setSuccessMessage(
+      'Vehicle deleted successfully.'
+    )
+
+    s.retry()
+  }
+
+
+  // Automatically dismiss the success message.
+
+  useEffect(() => {
+
+    if (!successMessage) return
+
+    const timer = setTimeout(() => {
+
+      setSuccessMessage('')
+
+    }, 5000)
+
+    return () => clearTimeout(timer)
+
+  }, [successMessage])
+
+
   return (
+
     <>
 
       <Heading
         title="My vehicles"
         desc="A complete view of your vehicle health."
         action={
-          <Link className="button" to="/vehicles/new">
+          <Link
+            className="button"
+            to="/vehicles/new"
+          >
             <FiPlus /> Add vehicle
           </Link>
         }
       />
 
+
+      {successMessage && (
+
+        <div
+          className="vehicle-delete-success"
+          role="status"
+        >
+
+          <FiShield size={20} />
+
+          <span>{successMessage}</span>
+
+          <button
+            type="button"
+            onClick={() => setSuccessMessage('')}
+            aria-label="Dismiss success message"
+          >
+            &times;
+          </button>
+
+        </div>
+
+      )}
+
+
       <Load state={s}>
-        {d => (
-          <div className="cards">
 
-            {d.map(v => (
-              <article className="card panel" key={v.id}>
+        {d => {
 
-                <div className="vehicleart">
-                  <FiTruck />
-                </div>
+          const visibleVehicles = d.filter(
+            v => !deletedIds.includes(v.id)
+          )
 
-                <small>{v.registration}</small>
+          return (
 
-                <h2>
-                  {v.make} {v.model}
-                </h2>
+            <div className="cards vehicle-grid">
 
-                <p>
-                  {v.year} · {v.fuel}
-                </p>
+              {visibleVehicles.map(v => (
 
-                <h3>
-                  {num(v.current_odometer)} km
-                </h3>
-
-                <span
-                  className={
-                    'pill ' +
-                    (v.overdue_count ? 'overdue' : 'fine')
-                  }
+                <article
+                  className="card panel vehicle-card"
+                  key={v.id}
                 >
-                  {v.overdue_count
-                    ? `${v.overdue_count} overdue`
-                    : 'All up to date'}
-                </span>
 
-                <div className="cardfoot">
+                  <div className="vehicle-card-header">
 
-                  <Link to={'/vehicles/' + v.id}>
-                    View maintenance <FiArrowRight />
+                    <div className="vehicleart">
+
+                      <VehicleIcon
+                        type={v.vehicle_type}
+                        size={36}
+                      />
+
+                    </div>
+
+
+                    <div className="vehicle-card-header-actions">
+
+                      <span className="vehicle-type-label">
+
+                        {getVehicleTypeLabel(
+                          v.vehicle_type
+                        )}
+
+                      </span>
+
+
+                      <button
+                        type="button"
+                        className="vehicle-delete-button"
+                        onClick={() => openDeleteDialog(v)}
+                        title="Delete vehicle"
+                        aria-label={
+                          `Delete ${v.make} ${v.model}`
+                        }
+                      >
+
+                        <FiTrash2 size={18} />
+
+                      </button>
+
+                    </div>
+
+                  </div>
+
+
+                  <div className="vehicle-card-details">
+
+                    <h2>
+
+                      {v.make} {v.model}
+
+                    </h2>
+
+
+                    <span className="vehicle-registration">
+
+                      {v.registration}
+
+                    </span>
+
+
+                    <p className="vehicle-meta">
+
+                      {v.year} · {v.fuel}
+
+                    </p>
+
+                  </div>
+
+
+                  <div className="vehicle-odometer">
+
+                    <small>Current odometer</small>
+
+                    <h3>
+
+                      {num(v.current_odometer)}
+
+                      <span> km</span>
+
+                    </h3>
+
+                  </div>
+
+
+                  <div className="vehicle-maintenance-status">
+
+                    <span
+                      className={
+                        'pill ' +
+                        (
+                          v.overdue_count
+                            ? 'overdue'
+                            : 'fine'
+                        )
+                      }
+                    >
+
+                      {v.overdue_count
+                        ? `${v.overdue_count} overdue`
+                        : 'All up to date'}
+
+                    </span>
+
+                  </div>
+
+
+                  <div className="cardfoot vehicle-card-footer">
+
+                    <Link
+                      className="vehicle-edit-button"
+                      to={`/vehicles/${v.id}/edit`}
+                    >
+
+                      Edit vehicle
+
+                    </Link>
+
+
+                    <Link
+                      className="vehicle-maintenance-button"
+                      to={`/vehicles/${v.id}`}
+                    >
+
+                      View maintenance <FiArrowRight />
+
+                    </Link>
+
+                  </div>
+
+                </article>
+
+              ))}
+
+
+              {!visibleVehicles.length && (
+
+                <div className="empty vehicle-empty">
+
+                  <VehicleIcon
+                    type="car"
+                    size={48}
+                  />
+
+                  <h3>No vehicles registered</h3>
+
+                  <p>
+
+                    Register your first vehicle to start
+                    tracking its maintenance.
+
+                  </p>
+
+                  <Link
+                    className="button"
+                    to="/vehicles/new"
+                  >
+
+                    <FiPlus /> Add your first vehicle
+
                   </Link>
 
                 </div>
 
-              </article>
-            ))}
+              )}
 
-            {!d.length && (
-              <div className="empty">
-                Register your first vehicle.
-              </div>
-            )}
+            </div>
 
-          </div>
-        )}
+          )
+        }}
+
       </Load>
 
+
+      {selectedVehicle && (
+
+        <DeleteVehicleDialog
+          key={selectedVehicle.id}
+          vehicle={selectedVehicle}
+          onClose={closeDeleteDialog}
+          onDeleted={handleVehicleDeleted}
+        />
+
+      )}
+
     </>
+
   )
 }
 
@@ -1239,7 +1486,6 @@ function VehicleForm() {
 
   return (
     <>
-
       <Heading
         title="Register a vehicle"
         desc="Add your vehicle details and current reading."
@@ -1248,29 +1494,196 @@ function VehicleForm() {
       <Form
         fields={[
           ['registration', 'Registration number'],
+
           ['make', 'Brand'],
+
           ['model', 'Model'],
-          ['year', 'Year', 'number'],
+
+          [
+            'vehicle_type',
+            'Vehicle type',
+            'select',
+            [
+              {value: 'car', label: 'Car'},
+              {value: 'scooter', label: 'Scooter'},
+              {value: 'motorcycle', label: 'Motorcycle'},
+              {value: 'suv', label: 'SUV'},
+              {value: 'van', label: 'Van'},
+              {value: 'truck', label: 'Truck'},
+              {value: 'other', label: 'Other'}
+            ]
+          ],
+
+          ['year', 'Manufacturing year', 'number'],
+
           [
             'fuel',
-            'Fuel',
+            'Fuel type',
             'select',
             ['Petrol', 'Diesel', 'Electric', 'Hybrid', 'CNG']
           ],
-          ['registered_on', 'Registered on', 'date'],
+
+          ['registered_on', 'Registration date', 'date'],
+
           [
             'current_odometer',
             'Current odometer (km)',
             'number'
           ]
         ]}
+
+        label="Register vehicle"
+
         submit={async v => {
           await request('/api/vehicles/', 'POST', v)
 
           nav('/vehicles')
         }}
       />
+    </>
+  )
+}
+// EDIT VEHICLE
 
+function EditVehicle() {
+  const {id} = useParams()
+
+  const nav = useNavigate()
+
+  const s = useData(`/api/vehicles/${id}/`)
+
+  return (
+    <>
+      <Heading
+        title="Edit vehicle"
+        desc="Update your vehicle information without affecting its service history."
+      />
+
+      <Load state={s}>
+        {v => (
+          <div className="vehicle-edit-container">
+
+            <div className="card panel vehicle-edit-summary">
+
+              <div className="vehicleart">
+                <VehicleIcon
+                  type={v.vehicle_type}
+                  size={36}
+                />
+              </div>
+
+              <div>
+                <h2>
+                  {v.make} {v.model}
+                </h2>
+
+                <p>{v.registration}</p>
+
+                <span className="vehicle-type-label">
+                  {getVehicleTypeLabel(v.vehicle_type)}
+                </span>
+              </div>
+
+            </div>
+
+            <Form
+              key={v.id}
+
+              initial={{
+                registration: v.registration,
+                make: v.make,
+                model: v.model,
+                vehicle_type: v.vehicle_type,
+                year: v.year,
+                fuel: v.fuel,
+                registered_on: v.registered_on
+              }}
+
+              fields={[
+                ['registration', 'Registration number'],
+
+                ['make', 'Brand'],
+
+                ['model', 'Model'],
+
+                [
+                  'vehicle_type',
+                  'Vehicle type',
+                  'select',
+                  [
+                    {value: 'car', label: 'Car'},
+                    {value: 'scooter', label: 'Scooter'},
+                    {value: 'motorcycle', label: 'Motorcycle'},
+                    {value: 'suv', label: 'SUV'},
+                    {value: 'van', label: 'Van'},
+                    {value: 'truck', label: 'Truck'},
+                    {value: 'other', label: 'Other'}
+                  ]
+                ],
+
+                ['year', 'Manufacturing year', 'number'],
+
+                [
+                  'fuel',
+                  'Fuel type',
+                  'select',
+                  [
+                    'Petrol',
+                    'Diesel',
+                    'Electric',
+                    'Hybrid',
+                    'CNG'
+                  ]
+                ],
+
+                ['registered_on', 'Registration date', 'date']
+              ]}
+
+              label="Save changes"
+
+              submit={async values => {
+
+                await request(
+                  `/api/vehicles/${id}/`,
+                  'PATCH',
+                  values
+                )
+
+                nav('/vehicles', {replace: true})
+              }}
+            >
+
+              <div className="vehicle-edit-odometer">
+
+                <small>Current odometer</small>
+
+                <h3>
+                  {num(v.current_odometer)} km
+                </h3>
+
+                <p>
+                  Odometer readings must be updated
+                  separately to protect maintenance history.
+                </p>
+
+                <Link to={`/vehicles/${id}/odometer`}>
+                  Update odometer <FiArrowRight />
+                </Link>
+
+              </div>
+
+              <Link
+                className="vehicle-edit-cancel"
+                to="/vehicles"
+              >
+                Cancel editing
+              </Link>
+
+            </Form>
+
+          </div>
+        )}
+      </Load>
     </>
   )
 }
@@ -1379,12 +1792,23 @@ function Due() {
             title={`${d.make} ${d.model}`}
             desc={`${d.registration} · ${num(d.current_odometer)} km`}
             action={
-              <Link
-                className="button"
-                to={`/vehicles/${id}/odometer`}
-              >
-                Update odometer
-              </Link>
+              <div className="vehicle-detail-actions">
+
+                <Link
+                  className="button vehicle-detail-edit"
+                  to={`/vehicles/${id}/edit`}
+                >
+                  Edit vehicle
+                </Link>
+
+                <Link
+                  className="button"
+                  to={`/vehicles/${id}/odometer`}
+                >
+                  Update odometer
+                </Link>
+
+              </div>
             }
           />
         )}
