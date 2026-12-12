@@ -12,9 +12,10 @@ from .models import ServiceRecord
 from .serializers import RecordSerializer
 from jobs.models import JobType
 from vehicles.models import Vehicle
+from fleetcare.permissions import IsOwner
 
 @api_view(['GET','POST'])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated, IsOwner])
 @transaction.atomic
 def records(r):
     if r.method=='GET':
@@ -32,7 +33,7 @@ def records(r):
 
 
 @api_view(['POST'])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated, IsOwner])
 def cancel(r,pk):
     x=get_object_or_404(ServiceRecord,pk=pk,vehicle__owner=r.user)
     if x.status!='booked': return error('Only booked services can be cancelled')
