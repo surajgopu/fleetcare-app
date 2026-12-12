@@ -1,0 +1,553 @@
+.iv-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: #17353d;
+}
+
+.iv-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.iv-heading h1 {
+  font-size: clamp(26px, 3vw, 34px);
+  margin: 8px 0;
+  letter-spacing: -1px;
+}
+
+.iv-heading p {
+  color: #64748b;
+  margin: 0;
+}
+
+.iv-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  color: #0f766e;
+}
+
+.iv-heading-icon {
+  color: #0f766e;
+  font-size: 44px;
+  flex-shrink: 0;
+}
+
+.iv-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.iv-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  background: white;
+  border: 1px solid #dce5e7;
+  border-radius: 16px;
+}
+
+.iv-metric > svg {
+  font-size: 26px;
+  color: #0f766e;
+}
+
+.iv-metric > span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.iv-metric strong {
+  font-size: 30px;
+  overflow-wrap: anywhere;
+}
+
+.iv-filters {
+  display: flex;
+  gap: 14px;
+  padding: 18px;
+  background: white;
+  border: 1px solid #dce5e7;
+  border-radius: 14px;
+}
+
+.iv-search {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid #dce5e7;
+  border-radius: 9px;
+  color: #64748b;
+}
+
+.iv-search input {
+  border: 0;
+  background: transparent;
+  padding: 12px 0;
+  width: 100%;
+  min-width: 0;
+}
+
+.iv-filters select {
+  border: 1px solid #dce5e7;
+  border-radius: 9px;
+  padding: 12px;
+  background: white;
+  color: #17353d;
+}
+
+.iv-list {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, 320px), 1fr)
+  );
+  gap: 20px;
+}
+
+.iv-list-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: white;
+  border: 1px solid #dce5e7;
+  border-radius: 16px;
+  padding: 22px;
+  transition: box-shadow .2s;
+}
+
+.iv-list-card:hover {
+  box-shadow: 0 8px 25px #0f172a0d;
+}
+
+.iv-list-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.iv-document-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #e1f5f2;
+  color: #0f766e;
+  font-size: 23px;
+}
+
+.iv-list-top > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.iv-list-card small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.iv-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #dcfce7;
+  color: #15803d;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.iv-list-card h3 {
+  font-size: 17px;
+  margin: 10px 0 0;
+}
+
+.iv-list-card p {
+  color: #526773;
+  margin: 0;
+}
+
+.iv-list-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 15px 0;
+  border-bottom: 1px solid #eaf0f2;
+}
+
+.iv-list-details > div,
+.iv-list-total {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.iv-list-details strong {
+  font-size: 13px;
+}
+
+.iv-list-total {
+  margin-top: auto;
+  padding: 10px 0;
+}
+
+.iv-list-total strong {
+  font-size: 26px;
+  color: #0f766e;
+}
+
+.iv-list-actions,
+.iv-action-group,
+.iv-preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.iv-preview-actions {
+  justify-content: space-between;
+}
+
+.iv-primary,
+.iv-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 15px;
+  border: 1px solid #0f766e;
+  border-radius: 9px;
+  background: #0f766e;
+  color: white;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.iv-secondary {
+  background: white;
+  color: #0f766e;
+}
+
+.iv-primary:hover {
+  background: #115e59;
+  color: white;
+}
+
+.iv-secondary:hover {
+  background: #f0fdfa;
+}
+
+.iv-primary:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.iv-download {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.iv-paper {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  background: white;
+  padding: 42px;
+  border: 1px solid #dce5e7;
+  border-top: 7px solid #0f766e;
+  border-radius: 12px;
+  box-shadow: 0 8px 35px #0f172a0a;
+  box-sizing: border-box;
+}
+
+.iv-paper-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  padding-bottom: 26px;
+  border-bottom: 2px solid #0f766e;
+}
+
+.iv-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #0f766e;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.iv-paper p {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 5px 0;
+}
+
+.iv-invoice-number {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  text-align: right;
+}
+
+.iv-invoice-number h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.iv-paper-parties {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 30px 0;
+}
+
+.iv-paper-parties h3 {
+  margin: 12px 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.iv-paper-details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 20px;
+  background: #f4f8f9;
+  border-radius: 10px;
+}
+
+.iv-paper-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.iv-paper-details small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.iv-paper-details strong {
+  font-size: 13px;
+}
+
+.iv-table-wrapper {
+  margin: 30px 0;
+  overflow-x: auto;
+}
+
+.iv-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.iv-table th {
+  text-align: left;
+  background: #f4f8f9;
+  color: #526773;
+  font-size: 12px;
+  padding: 15px;
+}
+
+.iv-table td {
+  padding: 20px 15px;
+  border-bottom: 1px solid #dce5e7;
+}
+
+.iv-table th:last-child,
+.iv-table td:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.iv-table td small {
+  display: block;
+  margin-top: 7px;
+  color: #64748b;
+}
+
+.iv-paper-totals {
+  width: 100%;
+  max-width: 360px;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.iv-paper-totals > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  font-size: 13px;
+}
+
+.iv-paper-totals > div > span {
+  color: #64748b;
+}
+
+.iv-grand-total {
+  padding: 20px;
+  border-radius: 10px;
+  background: #e1f5f2;
+  color: #0f766e;
+}
+
+.iv-grand-total strong {
+  font-size: 24px;
+}
+
+.iv-paper-footer {
+  margin-top: 45px;
+  padding-top: 25px;
+  border-top: 1px solid #dce5e7;
+  text-align: center;
+}
+
+.iv-paper-footer > svg {
+  font-size: 30px;
+  color: #0f766e;
+}
+
+.iv-paper-footer h3 {
+  color: #0f766e;
+  margin: 12px 0;
+  font-size: 16px;
+}
+
+.iv-paper-footer small {
+  display: block;
+  color: #64748b;
+  margin-top: 15px;
+  font-size: 11px;
+}
+
+.iv-empty,
+.iv-error-panel {
+  padding: 40px 20px;
+  text-align: center;
+  background: white;
+  border: 1px solid #dce5e7;
+  border-radius: 14px;
+  color: #64748b;
+}
+
+.iv-empty > svg,
+.iv-error-panel > svg {
+  font-size: 40px;
+  color: #0f766e;
+}
+
+.iv-error {
+  color: #b91c1c;
+}
+
+.iv-error-panel > svg {
+  color: #dc2626;
+}
+
+@media (max-width: 700px) {
+  .iv-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .iv-filters {
+    flex-direction: column;
+  }
+
+  .iv-paper {
+    padding: 22px;
+  }
+
+  .iv-paper-top {
+    flex-direction: column;
+  }
+
+  .iv-invoice-number {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .iv-paper-details {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .iv-paper-parties {
+    gap: 16px;
+  }
+
+  .iv-brand {
+    font-size: 28px;
+  }
+
+  .iv-grand-total strong {
+    font-size: 20px;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body:has(#fleetcare-invoice) * {
+    visibility: hidden;
+  }
+
+  body:has(#fleetcare-invoice) #fleetcare-invoice,
+  body:has(#fleetcare-invoice) #fleetcare-invoice * {
+    visibility: visible;
+  }
+
+  body:has(#fleetcare-invoice) {
+    background: white !important;
+    overflow: visible !important;
+  }
+
+  #fleetcare-invoice {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: none;
+    padding: 20px;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    box-sizing: border-box;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .iv-paper-top,
+  .iv-paper-parties,
+  .iv-paper-details,
+  .iv-paper-totals,
+  .iv-paper-footer {
+    break-inside: avoid;
+  }
+}

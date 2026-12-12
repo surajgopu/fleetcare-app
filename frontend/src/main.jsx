@@ -1,3 +1,11 @@
+import ServiceInvoice, {InvoiceList} from './components/ServiceInvoice'
+import {FiFileText as InvoiceMenuIcon} from 'react-icons/fi'
+
+import NotificationBell from './components/NotificationBell'
+import Notifications from './components/Notifications'
+import MaintenanceReminders from './components/MaintenanceReminders'
+import {FiBell, FiClock} from 'react-icons/fi'
+
 import {
   GarageDashboard,
   GarageCustomers,
@@ -292,6 +300,10 @@ function Shell() {
                 <FiActivity /> Dashboard
               </NavLink>
 
+              <NavLink to="/owner/reminders">
+                <FiClock /> Maintenance reminders
+              </NavLink>
+
               <NavLink to="/vehicles">
                 <FiTruck /> My vehicles
               </NavLink>
@@ -325,6 +337,18 @@ function Shell() {
                 <FiGrid /> My job menu
               </NavLink>
             </>
+          )}
+
+          {user && (
+            <NavLink to="/notifications">
+              <FiBell /> Notifications
+            </NavLink>
+          )}
+
+          {user && (
+            <NavLink to="/invoices">
+              <InvoiceMenuIcon /> Service invoices
+            </NavLink>
           )}
 
           <div className="sidebottom">
@@ -390,6 +414,10 @@ function Shell() {
 
             </div>
 
+          {user && (
+              <NotificationBell key={user.id} />
+            )}
+
           </header>
 
           <div className="content"><PageNavigation />
@@ -423,6 +451,42 @@ function Shell() {
                 element={<Account register />}
               />
 
+
+              <Route
+                path="/notifications"
+                element={
+                  <Guard>
+                    <Notifications />
+                  </Guard>
+                }
+              />
+
+              <Route
+                path="/owner/reminders"
+                element={
+                  <Guard role="owner">
+                    <MaintenanceReminders />
+                  </Guard>
+                }
+              />
+
+              <Route
+                path="/invoices"
+                element={
+                  <Guard>
+                    <InvoiceList />
+                  </Guard>
+                }
+              />
+
+              <Route
+                path="/invoices/:id"
+                element={
+                  <Guard>
+                    <ServiceInvoice />
+                  </Guard>
+                }
+              />
 
               {/* OWNER ROUTES */}
 

@@ -155,6 +155,34 @@ else if (parts[0] === 'vehicles') {
       label: 'Owner dashboard',
       path: '/owner'
     })
+
+    if (parts[1] === 'reminders') {
+      breadcrumbs.push({
+        label: 'Maintenance reminders',
+        path: '/owner/reminders'
+      })
+    }
+  }
+
+  else if (parts[0] === 'notifications') {
+    breadcrumbs.push({
+      label: 'Notifications',
+      path: '/notifications'
+    })
+  }
+
+  else if (parts[0] === 'invoices') {
+    breadcrumbs.push({
+      label: 'Service invoices',
+      path: '/invoices'
+    })
+
+    if (parts[1]) {
+      breadcrumbs.push({
+        label: 'Invoice details',
+        path: `/invoices/${parts[1]}`
+      })
+    }
   }
 
   // UNKNOWN PAGE

@@ -60,3 +60,16 @@ urlpatterns += [
         garage_management.enhanced_queue
     ),
 ]
+
+from . import invoices
+
+urlpatterns += [
+    path(
+        'invoices/',
+        invoices.invoice_list
+    ),
+    path(
+        'invoices/<int:pk>/',
+        invoices.invoice_detail
+    ),
+]
