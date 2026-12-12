@@ -42,6 +42,9 @@ import {
   getRefreshToken
 } from './api'
 
+import PageNavigation from './components/PageNavigation'
+import ScrollToTop from './components/ScrollToTop'
+import {useLocation} from 'react-router'
 import './style.css'
 
 
@@ -186,6 +189,28 @@ function Shell() {
 
   const [menu, setMenu] = useState(false)
 
+  const location = useLocation()
+
+  useEffect(() => {
+    setMenu(false)
+  }, [location.pathname, location.search])
+
+  useEffect(() => {
+    if (!menu) return
+
+    const handleEscape = event => {
+      if (event.key === 'Escape') {
+        setMenu(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleEscape)
+
+    return () => {
+      window.removeEventListener('keydown', handleEscape)
+    }
+  }, [menu])
+
   const nav = useNavigate()
 
   async function refresh() {
@@ -235,7 +260,23 @@ function Shell() {
 
       <div className="layout">
 
-        <aside className={menu ? 'open' : ''}>
+        {menu && (
+          <div
+            className="sidebar-overlay"
+            onClick={() => setMenu(false)}
+            aria-hidden="true"
+          />
+        )}
+
+        <aside
+          id="fleetcare-sidebar"
+          className={menu ? 'open' : ''}
+          onClick={event => {
+            if (event.target.closest('a')) {
+              setMenu(false)
+            }
+          }}
+        >
 
           <Link className="brand" to="/jobs">
             <span>
@@ -307,12 +348,15 @@ function Shell() {
 
             <button
               className="mobile"
-              onClick={() => setMenu(!menu)}
+              onClick={() => setMenu(previous => !previous)}
+              aria-label={menu ? 'Close menu' : 'Open menu'}
+              aria-expanded={menu}
+              aria-controls="fleetcare-sidebar"
             >
               <FiMenu />
             </button>
 
-            <span className="crumb">
+            <span className="crumb" style={{display: "none"}}>
               FleetCare <span>/</span> Workspace
             </span>
 
@@ -351,7 +395,7 @@ function Shell() {
 
           </header>
 
-          <div className="content">
+          <div className="content"><PageNavigation />
 
             <Routes>
 
@@ -511,7 +555,7 @@ const interval = (n, unit) =>
 
 // SERVICE CARD
 
-function JobCard({j}) {
+function JobCard({j, showViewService = true}) {
   return (
     <article className="job card">
 
@@ -559,9 +603,11 @@ function JobCard({j}) {
 
           <strong>{money(j.standard_cost)}</strong>
 
-          <Link to={`/jobs/${j.id}`}>
-            View service <FiArrowRight />
-          </Link>
+          {showViewService && (
+            <Link to={`/jobs/${j.id}`}>
+              View service <FiArrowRight />
+            </Link>
+          )}
 
         </div>
 
@@ -866,6 +912,7 @@ function Jobs() {
 // SERVICE DETAILS
 
 function Job() {
+  const {user} = useContext(Auth)
   const {id} = useParams()
 
   const s = useData('/api/jobs/' + id + '/')
@@ -882,7 +929,7 @@ function Job() {
 
           <div className="detail">
 
-            <JobCard j={j} />
+            <JobCard j={j} showViewService={false} />
 
             <div className="card panel">
 
@@ -898,12 +945,20 @@ function Job() {
                 Time interval: {interval(j.interval_months, 'months')}
               </p>
 
-              <Link
-                className="button"
-                to={'/records/new?job=' + id}
-              >
-                Book this service
-              </Link>
+              {user?.user_type === 'owner' && (
+                <Link
+                  className="button"
+                  to={'/records/new?job=' + id}
+                >
+                  Book this service
+                </Link>
+              )}
+
+              {!user && (
+                <Link className="button" to="/login">
+                  Sign in to book
+                </Link>
+              )}
 
             </div>
 
@@ -1219,7 +1274,7 @@ function VehicleForm() {
       <Form
         fields={[
           ['registration', 'Registration number'],
-          ['make', 'Make'],
+          ['make', 'Brand'],
           ['model', 'Model'],
           ['year', 'Year', 'number'],
           [
@@ -2149,6 +2204,7 @@ function Dashboard() {
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
+    <ScrollToTop />
     <Shell />
   </BrowserRouter>
 )
