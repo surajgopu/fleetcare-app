@@ -1,3 +1,10 @@
+import {
+  GarageDashboard,
+  GarageCustomers,
+  GarageCustomerDetail,
+  GarageWorkshop
+} from './components/GarageWorkspace'
+
 import OwnerDashboard from './components/OwnerDashboard'
 import SmartBookingForm from './components/SmartBookingForm'
 import React, {
@@ -310,6 +317,10 @@ function Shell() {
                 <FiTool /> Workshop queue
               </NavLink>
 
+              <NavLink to="/garage/customers">
+                <FiTruck /> Customers
+              </NavLink>
+
               <NavLink to="/garage/jobs">
                 <FiGrid /> My job menu
               </NavLink>
@@ -492,7 +503,7 @@ function Shell() {
                 path="/garage"
                 element={
                   <Guard role="garage">
-                    <Dashboard />
+                    <GarageDashboard />
                   </Guard>
                 }
               />
@@ -501,7 +512,25 @@ function Shell() {
                 path="/garage/queue"
                 element={
                   <Guard role="garage">
-                    <Queue />
+                    <GarageWorkshop />
+                  </Guard>
+                }
+              />
+
+              <Route
+                path="/garage/customers"
+                element={
+                  <Guard role="garage">
+                    <GarageCustomers />
+                  </Guard>
+                }
+              />
+
+              <Route
+                path="/garage/customers/:id"
+                element={
+                  <Guard role="garage">
+                    <GarageCustomerDetail />
                   </Guard>
                 }
               />

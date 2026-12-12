@@ -108,6 +108,20 @@ else if (parts[0] === 'vehicles') {
       })
     }
 
+    if (parts[1] === 'customers') {
+      breadcrumbs.push({
+        label: 'Customers',
+        path: '/garage/customers'
+      })
+
+      if (parts[2]) {
+        breadcrumbs.push({
+          label: 'Customer details',
+          path: `/garage/customers/${parts[2]}`
+        })
+      }
+    }
+
     if (parts[1] === 'jobs') {
       breadcrumbs.push({
         label: 'My job menu',

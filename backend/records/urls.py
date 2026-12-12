@@ -1,3 +1,4 @@
+from . import garage_management
 from django.urls import path
 
 from . import views
@@ -40,4 +41,22 @@ urlpatterns = [
         'garage/dashboard/',
         views.dashboard
     )
+]
+urlpatterns += [
+    path(
+        'garage/overview/',
+        garage_management.enhanced_dashboard
+    ),
+    path(
+        'garage/customers/',
+        garage_management.customers
+    ),
+    path(
+        'garage/customers/<int:pk>/',
+        garage_management.customer_detail
+    ),
+    path(
+        'garage/workshop/',
+        garage_management.enhanced_queue
+    ),
 ]
