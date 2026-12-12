@@ -1,3 +1,4 @@
+import OwnerDashboard from './components/OwnerDashboard'
 import SmartBookingForm from './components/SmartBookingForm'
 import React, {
   useState,
@@ -148,7 +149,7 @@ function Guard({children, role}) {
         to={
           a.user.user_type === 'garage'
             ? '/garage'
-            : '/vehicles'
+            : '/owner'
         }
         replace
       />
@@ -280,6 +281,10 @@ function Shell() {
             <>
               <div className="sidecaption">OWNER</div>
 
+              <NavLink end to="/owner">
+                <FiActivity /> Dashboard
+              </NavLink>
+
               <NavLink to="/vehicles">
                 <FiTruck /> My vehicles
               </NavLink>
@@ -409,6 +414,15 @@ function Shell() {
 
 
               {/* OWNER ROUTES */}
+
+              <Route
+                path="/owner"
+                element={
+                  <Guard role="owner">
+                    <OwnerDashboard />
+                  </Guard>
+                }
+              />
 
               <Route
                 path="/vehicles"
@@ -1102,7 +1116,7 @@ function Account({register = false}) {
         to={
           a.user.user_type === 'garage'
             ? '/garage'
-            : '/vehicles'
+            : '/owner'
         }
         replace
       />
@@ -1174,7 +1188,7 @@ function Account({register = false}) {
             if (profile.user_type === 'garage') {
               nav('/garage', {replace: true})
             } else {
-              nav('/vehicles', {replace: true})
+              nav('/owner', {replace: true})
             }
           }
         }}

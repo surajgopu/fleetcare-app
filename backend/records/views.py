@@ -104,6 +104,13 @@ def records(r):
             'Valid scheduled date required'
         )
 
+    if day < timezone.localdate():
+
+        return error(
+            'Appointment date cannot be in the past.',
+            400
+        )
+
     x = ServiceRecord.objects.create(
         vehicle=v,
         job_type=j,

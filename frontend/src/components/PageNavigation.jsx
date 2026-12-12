@@ -134,6 +134,15 @@ else if (parts[0] === 'vehicles') {
     })
   }
 
+  // OWNER DASHBOARD
+
+  else if (parts[0] === 'owner') {
+    breadcrumbs.push({
+      label: 'Owner dashboard',
+      path: '/owner'
+    })
+  }
+
   // UNKNOWN PAGE
 
   else if (parts.length > 0) {
