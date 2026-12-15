@@ -14,13 +14,14 @@ operations, appointments, and revenue analytics through a dedicated dashboard.
 
 ## Live Application
 
-- Frontend: https://fleetcare-app-frontend.onrender.com
+- Primary Frontend (Vercel): https://fleetcare-app-lime.vercel.app
+- Alternative Frontend (Render): https://fleetcare-app-frontend.onrender.com
 - Backend API: https://fleetcare-app.onrender.com/api/jobs/
 - GitHub: https://github.com/surajgopu/fleetcare-app
 
-Deployment platform: Render
+Deployment platforms: Vercel and Render
 
-The backend and frontend are successfully deployed.
+The Django backend is deployed on Render, and the React frontend is deployed on both Vercel and Render.
 
 Note: The free backend instance may take 50 seconds or longer to respond
 after a period of inactivity.
@@ -122,7 +123,7 @@ after a period of inactivity.
 | Static Files | WhiteNoise |
 | Production Server | Gunicorn |
 | Version Control | Git and GitHub |
-| Deployment | Render |
+| Deployment | Vercel and Render |
 
 ### Backend Dependencies
 
@@ -144,9 +145,12 @@ FleetCare follows a modular client-server architecture.
 
 ```mermaid
 flowchart TD
-    A[Vehicle Owner] --> C[React Frontend]
+    A[Vehicle Owner] --> C[Vercel React Frontend]
     B[Garage Owner] --> C
-    C -->|HTTPS REST API and JWT| D[Django REST Framework]
+    A --> R[Render React Frontend]
+    B --> R
+    C -->|HTTPS REST API and JWT| D[Django REST Framework on Render]
+    R -->|HTTPS REST API and JWT| D
     D --> E[Authentication and Permissions]
     D --> F[Vehicle Management]
     D --> G[Service Catalogue]
@@ -370,6 +374,7 @@ FleetCare/
 |   |-- index.html
 |   |-- package.json
 |   |-- package-lock.json
+|   |-- vercel.json
 |
 |-- .gitignore
 |-- .gitattributes
@@ -899,6 +904,10 @@ during final local release verification.
 | GitHub release | Successful |
 | Backend Render deployment | Successful |
 | Frontend Render deployment | Successful |
+| Frontend Vercel deployment | Successful |
+| Vercel API integration | Verified |
+| Vercel owner dashboard | Verified |
+| Vercel garage dashboard | Verified |
 
 Security audit results reflect the time of release verification.
 
@@ -967,11 +976,14 @@ pending final confirmation.
 ```mermaid
 flowchart TD
     A[Local Development] --> B[GitHub Repository]
-    B --> C[Render Static Site]
-    B --> D[Render Web Service]
-    C -->|HTTPS REST API| D
+    B --> V[Vercel Primary Frontend]
+    B --> C[Render Alternative Frontend]
+    B --> D[Render Django Backend]
+    F[Users] --> V
+    F --> C
+    V -->|HTTPS REST API and JWT| D
+    C -->|HTTPS REST API and JWT| D
     D --> E[(SQLite Database)]
-    F[Users] --> C
 ```
 
 ### Backend Deployment
@@ -993,6 +1005,7 @@ Required environment variables:
 DEBUG=False
 SECRET_KEY=<secure-generated-secret>
 FRONTEND_URL=https://fleetcare-app-frontend.onrender.com
+VERCEL_FRONTEND_URL=https://fleetcare-app-lime.vercel.app
 ```
 
 Configure a Python runtime version compatible with the pinned
@@ -1006,7 +1019,55 @@ The startup script performs:
 4. Static file collection
 5. Gunicorn startup
 
-### Frontend Deployment
+### Primary Frontend Deployment - Vercel
+
+Platform: Vercel Hobby
+
+Live URL: https://fleetcare-app-lime.vercel.app
+
+| Configuration | Value |
+|---------------|-------|
+| Branch | main |
+| Root Directory | frontend |
+| Framework Preset | Vite |
+| Install Command | npm ci |
+| Build Command | npm run build |
+| Output Directory | dist |
+
+Environment variable:
+
+```env
+VITE_API_BASE_URL=https://fleetcare-app.onrender.com
+```
+
+React Router SPA routing is configured in frontend/vercel.json:
+
+```json
+{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
+```
+
+### CORS Configuration
+
+The Django backend supports both deployed frontend origins
+through environment variables:
+
+- FRONTEND_URL: Render frontend origin
+- VERCEL_FRONTEND_URL: Vercel frontend origin
+
+Both frontends communicate with the same Django REST API
+and SQLite database.
+
+Only configured origins are allowed. JWT authentication
+and role-based permissions protect authenticated endpoints.
+
+### Alternative Frontend Deployment - Render
 
 Platform: Render Static Site
 
@@ -1041,7 +1102,21 @@ Release commit:
 988d39c - Release FleetCare V2
 ```
 
-Both backend and frontend deployments succeeded.
+Both original Render deployments succeeded.
+
+Vercel was subsequently integrated as the primary frontend.
+
+Integration commit:
+
+```text
+f082183 - Support Vercel frontend with CORS and SPA routing
+```
+
+Vercel frontend deployment, API communication, owner login,
+garage login and both dashboards were successfully verified.
+
+Complete post-deployment browser regression testing
+remains pending final confirmation.
 
 ---
 
@@ -1073,6 +1148,9 @@ The development branch was tested, committed, pushed to GitHub,
 and merged into the main branch.
 
 Both Render services were then deployed using the release commit.
+
+Vercel was subsequently integrated with environment-based
+CORS configuration and React Router SPA routing.
 
 ---
 
