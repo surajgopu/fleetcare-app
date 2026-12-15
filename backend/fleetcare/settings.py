@@ -83,23 +83,39 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 USE_TZ = True
 TIME_ZONE = 'Asia/Kolkata'
 
+
+# CORS configuration
+
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:3000',
     'http://127.0.0.1:3000',
 ]
 
-FRONTEND_URL = os.getenv('FRONTEND_URL', '').strip().rstrip('/')
+FRONTEND_URL = os.getenv(
+    'FRONTEND_URL', ''
+).strip().rstrip('/')
+
+VERCEL_FRONTEND_URL = os.getenv(
+    'VERCEL_FRONTEND_URL', ''
+).strip().rstrip('/')
 
 CSRF_TRUSTED_ORIGINS = []
 
-if FRONTEND_URL:
-    CORS_ALLOWED_ORIGINS.append(FRONTEND_URL)
-    CSRF_TRUSTED_ORIGINS.append(FRONTEND_URL)
+for origin in [FRONTEND_URL, VERCEL_FRONTEND_URL]:
+    if origin:
+        if origin not in CORS_ALLOWED_ORIGINS:
+            CORS_ALLOWED_ORIGINS.append(origin)
+
+        if origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(origin)
 
 if RENDER_EXTERNAL_HOSTNAME:
     CSRF_TRUSTED_ORIGINS.append(
         f'https://{RENDER_EXTERNAL_HOSTNAME}'
     )
+
+
+# Production security
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = (
@@ -129,11 +145,17 @@ if not DEBUG:
 
     X_FRAME_OPTIONS = 'DENY'
 
+
+# Django REST Framework
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication'
     ]
 }
+
+
+# JWT configuration
 
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=15),
