@@ -9,13 +9,33 @@ from .models import JobType
 from .serializers import JobSerializer
 from records.models import ServiceRecord
 from .pagination import Pages
-CATEGORIES = ['Periodic Service', 'Brakes & Suspension', 'Electrical & Battery', 'Body & Detailing', 'Tyres & Alignment']
+CATEGORIES = [
+    'Periodic Service',
+    'Brakes & Suspension',
+    'Electrical & Battery',
+    'Body & Detailing',
+    'Tyres & Alignment',
+    'Vehicle Wash',
+    'Exterior Cleaning',
+    'Interior Cleaning',
+]
 def visible(u): return JobType.objects.all() if u.is_authenticated else JobType.objects.filter(is_authorised_only=False)
 
 
 
 @api_view(['GET'])
-def categories(r): return Response(CATEGORIES)
+def categories(r):
+    database_categories = list(
+        JobType.objects.order_by('category')
+        .values_list('category', flat=True)
+        .distinct()
+    )
+
+    categories = list(
+        dict.fromkeys(CATEGORIES + database_categories)
+    )
+
+    return Response(categories)
 
 
 @api_view(['GET','POST'])

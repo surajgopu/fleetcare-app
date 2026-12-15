@@ -73,3 +73,11 @@ urlpatterns += [
         invoices.invoice_detail
     ),
 ]
+from .bulk_booking import bulk_booking
+
+urlpatterns += [
+    path(
+        'records/bulk/',
+        bulk_booking
+    ),
+]

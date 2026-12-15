@@ -1,0 +1,162 @@
+
+.gj-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.gj-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 18px;
+}
+
+.gj-metric svg {
+  font-size: 22px;
+  color: #0d9488;
+}
+
+.gj-metric small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.gj-metric strong {
+  font-size: 28px;
+}
+
+.gj-filters {
+  padding: 22px;
+  margin-bottom: 24px;
+}
+
+.gj-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.gj-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 6px;
+}
+
+.gj-heading p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+
+.gj-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
+
+.gj-search svg {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.gj-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 14px 0;
+}
+
+.gj-search:focus-within {
+  border-color: #0d9488;
+  box-shadow: 0 0 0 2px #99f6e4;
+}
+
+.gj-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.gj-filter-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.gj-filter-grid label span {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.gj-filter-grid select {
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.gj-result-count {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.gj-empty {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.gj-empty svg {
+  color: #94a3b8;
+}
+
+.gj-empty p {
+  color: #64748b;
+}
+
+.gj-card-category {
+  display: inline-block;
+  padding: 5px 9px;
+  background: #f0fdfa;
+  color: #0f766e;
+  border-radius: 6px;
+  font-size: 11px;
+  margin: 5px 0;
+}
+
+@media (max-width: 1000px) {
+  .gj-metrics,
+  .gj-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .gj-filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gj-metric {
+    padding: 14px;
+  }
+
+  .gj-filters {
+    padding: 15px;
+  }
+}

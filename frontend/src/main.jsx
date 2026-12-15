@@ -1,3 +1,4 @@
+import GarageJobFilters from './components/GarageJobFilters'
 import ConfirmProvider, {useConfirm} from './components/ConfirmProvider'
 import {useToast} from './components/ToastProvider'
 
@@ -2904,12 +2905,14 @@ interval_km: x.interval_km || null,
 
       <Load state={s}>
         {d => (
-          <div className="cards">
+          <GarageJobFilters jobs={d}>
+            {filteredJobs => (
+              <div className="cards">
 
-            {d.map(j => (
+            {filteredJobs.map(j => (
               <div className="card panel" key={j.id}>
 
-                <h3>{j.name}</h3>
+                <h3>{j.name}</h3><span className="gj-card-category">{j.category}</span>
 
                 <p>{money(j.standard_cost)}</p>
 
@@ -2960,7 +2963,7 @@ interval_km: x.interval_km || null,
             ))}
 
           </div>
-        )}
+        )}</GarageJobFilters>)}
       </Load>
 
     </>

@@ -1234,3 +1234,375 @@ Vite, and open-source libraries.
 FleetCare V2 is a full-stack portfolio project demonstrating
 vehicle maintenance management, workshop operations, secure APIs,
 and cloud deployment.
+
+---
+
+# FleetCare V2.1 - Smart Maintenance and Multi-Service Booking
+
+## Release Overview
+
+FleetCare V2.1 extends the existing vehicle maintenance platform
+with intelligent vehicle-specific maintenance recommendations,
+multiple-service booking, optional vehicle cleaning and enhanced
+garage catalogue management.
+
+The objective is to help vehicle owners prioritize necessary
+maintenance, reduce unnecessary expenditure and book multiple
+services through a single appointment.
+
+## New Features
+
+### 1. Smart Vehicle-Specific Maintenance Recommendations
+
+Maintenance recommendations are calculated dynamically using:
+
+- Vehicle type
+- Fuel type
+- Current odometer reading
+- Vehicle registration date
+- Previous completed maintenance records
+- Service mileage intervals
+- Service time intervals
+
+Maintenance services are classified into three categories:
+
+| Status | Maintenance interval utilization |
+| --- | --- |
+| Overdue | 100% or more |
+| Due soon | 75% to less than 100% |
+| Up to date | Less than 75% |
+
+Overdue maintenance is displayed by default.
+
+Due-soon maintenance can optionally be booked in advance.
+
+Up-to-date maintenance is excluded from smart recommendations
+to avoid unnecessary expenditure.
+
+Services with existing active bookings are excluded from
+available booking selections.
+
+### 2. Multiple-Service Booking
+
+Vehicle owners can select multiple compatible maintenance
+services instead of creating separate appointments manually.
+
+Features include:
+
+- Select up to 20 services in one submission.
+- Select multiple overdue maintenance services.
+- Optionally select due-soon maintenance.
+- Search recommended services.
+- Filter by maintenance status and category.
+- Remove individual selected services.
+- Clear all selected services.
+- Automatically calculate the combined estimated cost.
+- Use a common vehicle, garage and appointment date.
+- Prevent duplicate active bookings.
+
+Each selected service creates an individual ServiceRecord,
+allowing independent status tracking, cancellation where
+permitted, service history and invoice generation.
+
+The bulk booking operation is atomic. Validation failures
+prevent partial creation of the requested bookings.
+
+### 3. Optional Vehicle Washing and Cleaning
+
+V2.1 introduces 33 additional washing and cleaning services,
+increasing the seeded catalogue from 54 to 87 services.
+
+All seven supported vehicle types have dedicated wash packages.
+
+| Vehicle type | Available wash packages |
+| --- | --- |
+| Car | Basic, Full, Premium |
+| Scooter | Basic, Full, Premium |
+| Motorcycle | Basic, Full, Premium |
+| SUV | Basic, Full, Premium |
+| Van | Basic, Full, Premium |
+| Truck | Basic, Full, Premium |
+| Other | Basic, Full, Premium |
+
+The remaining 12 cleaning services are:
+
+- Foam Wash
+- Waterless Wash
+- Wheel and Tyre Cleaning
+- Exterior Waxing
+- Underbody Wash
+- Interior Vacuum Cleaning
+- Dashboard Cleaning and Polishing
+- Seat and Upholstery Cleaning
+- Carpet and Floor Mat Cleaning
+- AC Vent Cleaning
+- Complete Interior Deep Cleaning
+- Cabin Sanitization
+
+Cleaning services are classified into:
+
+- Vehicle Wash
+- Interior Cleaning
+- Exterior Cleaning
+
+Vehicle compatibility determines which cleaning services
+are available to the owner.
+
+Only one Basic, Full or Premium wash package can be selected
+within a single bulk booking.
+
+Cleaning services are optional, on-demand services and do not
+contribute to the scheduled maintenance health score.
+
+### 4. Dynamic Booking Summary
+
+The booking summary displays:
+
+- Selected vehicle
+- Selected workshop
+- Appointment date
+- Current overdue maintenance count
+- Already booked overdue maintenance count
+- Selected overdue maintenance count
+- Selected due-soon maintenance count
+- Estimated remaining overdue maintenance
+- Selected maintenance services
+- Selected cleaning services
+- Combined estimated cost
+
+The estimated remaining overdue count assumes that active
+and selected overdue services are completed and no additional
+maintenance becomes due.
+
+Actual maintenance status changes only after the relevant
+service records are completed and collected.
+
+### 5. Enhanced Garage Job Management
+
+The garage job menu supports:
+
+- Service name search
+- Category filtering
+- Applicable vehicle type filtering
+- Scheduled and on-demand service filtering
+- Service sorting
+- Matching service counts
+- Filter reset
+- Existing service editing and deletion
+
+These controls help garages manage the expanded service
+catalogue efficiently.
+
+## V2.1 API Documentation
+
+### Bulk Service Booking
+
+Endpoint:
+
+    POST /api/records/bulk/
+
+Authentication:
+
+    Authorization: Bearer <access_token>
+
+Permission:
+
+    Authenticated vehicle owners only.
+
+Example request:
+
+    {
+        "vehicle": 1,
+        "jobs": [4, 12, 16, 36],
+        "scheduled_for": "2026-12-19"
+    }
+
+The service IDs are illustrative and must correspond to
+compatible services in the current database.
+
+Successful response:
+
+    HTTP 201 Created
+
+Response fields:
+
+- message
+- booking_count
+- total_cost
+- bookings
+
+Validation rules:
+
+- The vehicle must belong to the authenticated owner.
+- At least one service must be selected.
+- A maximum of 20 services can be selected.
+- All service IDs must exist.
+- Duplicate service IDs are rejected.
+- All services must belong to the same garage.
+- Services must be compatible with the selected vehicle.
+- Appointment dates cannot be in the past.
+- Existing active bookings are rejected.
+- Multiple wash packages in one request are rejected.
+
+### Vehicle Maintenance Recommendations
+
+Endpoint:
+
+    GET /api/vehicles/<vehicle_id>/due/
+
+Returns vehicle-specific scheduled maintenance information,
+including urgency, maintenance progress, mileage remaining,
+days remaining and estimated service cost.
+
+The frontend uses this endpoint together with the owner's
+service records to generate smart booking recommendations.
+
+## V2.1 Implementation Files
+
+### Backend
+
+    backend/
+        jobs/
+            views.py
+            management/
+                commands/
+                    seed_cleaning_services.py
+        records/
+            bulk_booking.py
+            test_bulk_booking.py
+            urls.py
+        start.sh
+
+### Frontend
+
+    frontend/
+        src/
+            components/
+                SmartBookingForm.jsx
+                SmartBookingAddons.css
+                GarageJobFilters.jsx
+                GarageJobFilters.css
+            main.jsx
+
+V2.1 reuses the existing database models.
+
+No new database tables or schema migrations are required
+for these features.
+
+## Local Installation and Catalogue Initialization
+
+From the backend directory, execute:
+
+    python manage.py migrate
+    python manage.py seed_jobs
+    python manage.py seed_cleaning_services
+
+The seed_jobs command is intended for demonstration setup.
+Avoid rerunning it against real production user accounts.
+
+The cleaning seed command is idempotent and skips existing
+cleaning services.
+
+Expected seeded catalogue:
+
+| Catalogue | Service count |
+| --- | --- |
+| Original services | 54 |
+| Additional cleaning services | 33 |
+| Total services | 87 |
+
+The public catalogue may display fewer services because
+some services require authentication.
+
+## Testing and Quality Assurance
+
+Backend verification:
+
+    python manage.py check
+    python manage.py makemigrations --check --dry-run
+    python manage.py test
+
+V2.1 verification results:
+
+| Check | Result |
+| --- | --- |
+| Django system check | Passed |
+| Pending model changes | None |
+| Backend tests | 218 passed |
+| Backend test execution time | 43.518 seconds |
+| Frontend production build | Passed |
+| Cleaning seed idempotency | Verified |
+| Multiple-service booking | Verified locally |
+| Owner and garage booking integration | Verified locally |
+| Dynamic booking cost calculation | Verified locally |
+| Active booking exclusion | Verified locally |
+
+Frontend production build:
+
+    npm run build
+
+The existing React Router module directive warning does not
+prevent successful production compilation.
+
+## Production Deployment
+
+FleetCare V2.1 continues to use the existing deployment
+infrastructure.
+
+GitHub Repository:
+
+https://github.com/surajgopu/fleetcare-app
+
+Render Backend API:
+
+https://fleetcare-app.onrender.com/api/jobs/
+
+Render Frontend:
+
+https://fleetcare-app-frontend.onrender.com
+
+Vercel Frontend:
+
+https://fleetcare-app-lime.vercel.app
+
+Production deployment branch:
+
+    main
+
+The existing backend startup script performs:
+
+1. Database migrations.
+2. Django application configuration checks.
+3. Conditional demonstration data initialization.
+4. Cleaning catalogue initialization.
+5. Static file collection.
+6. Gunicorn startup.
+
+No new deployment services or URLs are required.
+
+## Current Limitations
+
+- Maintenance recommendations use configured service intervals
+  rather than manufacturer-certified maintenance schedules.
+- The health score measures scheduled maintenance compliance,
+  not the mechanical safety of a vehicle.
+- Bulk booking requires a common vehicle, garage and date.
+- The smart booking interface recommends overdue and due-soon
+  maintenance, plus optional cleaning services.
+- General on-demand repair booking through the smart booking
+  interface requires further integration.
+- Maintenance recommendation restrictions are enforced by the
+  smart booking interface, while the backend accepts other
+  compatible services.
+- Render free-tier SQLite storage is ephemeral and may reset
+  during redeployment.
+- Local database records are not transferred through GitHub.
+- Production deployment must be verified after release.
+
+## Version History
+
+| Version | Description |
+| --- | --- |
+| V1.0 | Initial vehicle maintenance management application |
+| V2.0 | Enhanced dashboards, vehicle management, notifications, invoices and security |
+| V2.1 | Smart maintenance recommendations, bulk booking, cleaning services and enhanced garage filters |
